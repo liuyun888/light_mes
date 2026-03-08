@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <groupId>cn.c2p.boot</groupId>
+        <artifactId>mes-module-backend</artifactId>
+        <version>${revision}</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+    <artifactId>mes-module-backend-biz</artifactId>
+    <packaging>jar</packaging>
+
+    <name>${project.artifactId}</name>
+    <description>
+        业务 模块
+    </description>
+    <properties>
+        <!-- 指向insurance-server的lib目录 -->
+        <lib.path>${project.basedir}/../../mes-server/src/main/resources/lib</lib.path>
+    </properties>
+    <dependencies>
+        <dependency>
+            <groupId>cn.c2p.boot</groupId>
+            <artifactId>mes-module-system-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>cn.c2p.boot</groupId>
+            <artifactId>mes-module-infra-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>cn.c2p.boot</groupId>
+            <artifactId>mes-module-backend-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+
+
+        <!-- 业务组件 -->
+        <dependency>
+            <groupId>cn.c2p.boot</groupId>
+            <artifactId>mes-spring-boot-starter-biz-tenant</artifactId>
+        </dependency>
+
+        <!-- Web 相关 -->
+        <dependency>
+            <groupId>cn.c2p.boot</groupId>
+            <artifactId>mes-spring-boot-starter-security</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>cn.c2p.boot</groupId>
+            <artifactId>mes-spring-boot-starter-websocket</artifactId>
+        </dependency>
+
+        <!-- DB 相关 -->
+        <dependency>
+            <groupId>cn.c2p.boot</groupId>
+            <artifactId>mes-spring-boot-starter-mybatis</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>cn.c2p.boot</groupId>
+            <artifactId>mes-spring-boot-starter-redis</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>cn.c2p.boot</groupId>
+            <artifactId>mes-spring-boot-starter-mq</artifactId>
+        </dependency>
+
+        <!-- Config 配置中心相关 -->
+
+        <!-- Job 定时任务相关 -->
+        <dependency>
+            <groupId>cn.c2p.boot</groupId>
+            <artifactId>mes-spring-boot-starter-job</artifactId>
+        </dependency>
+
+        <!-- 消息队列相关 -->
+        <dependency>
+            <groupId>cn.c2p.boot</groupId>
+            <artifactId>mes-spring-boot-starter-mq</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.c2p.boot</groupId>
+            <artifactId>mes-spring-boot-starter-excel</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.c2p.boot</groupId>
+            <artifactId>mes-module-system-biz</artifactId>
+            <version>2.3.0-SNAPSHOT</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>cn.c2p.boot</groupId>
+            <artifactId>mes-module-infra-biz</artifactId>
+            <version>2.3.0-SNAPSHOT</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.alibaba.fastjson2</groupId>
+            <artifactId>fastjson2</artifactId>
+            <version>2.0.43</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.itextpdf</groupId>
+            <artifactId>itextpdf</artifactId>
+            <version>5.5.13.3</version>
+        </dependency>
+        <dependency>
+            <groupId>com.itextpdf</groupId>
+            <artifactId>itext-asian</artifactId>
+            <version>5.2.0</version>
+        </dependency>
+        <!-- 爱签 SDK 日志过滤器依赖 iText 7 的 PdfReader，需单独引入 kernel 避免 NoClassDefFoundError -->
+        <dependency>
+            <groupId>com.itextpdf</groupId>
+            <artifactId>kernel</artifactId>
+            <version>7.2.5</version>
+        </dependency>
+        <dependency>
+            <artifactId>netsign-sdk</artifactId>
+            <groupId>com.ancun.netsign</groupId>
+            <version>3.0.22.mix</version>
+            <scope>system</scope>
+            <systemPath>${lib.path}/netsign-sdk-3.0.22.mix.jar</systemPath>
+        </dependency>
+    </dependencies>
+
+
+</project>

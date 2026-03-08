@@ -1,0 +1,6 @@
+cn.c2p.mes.framework.apilog.config.MesApiLogAutoConfiguration
+cn.c2p.mes.framework.jackson.config.MesJacksonAutoConfiguration
+cn.c2p.mes.framework.swagger.config.MesSwaggerAutoConfiguration
+cn.c2p.mes.framework.web.config.MesWebAutoConfiguration
+cn.c2p.mes.framework.xss.config.MesXssAutoConfiguration
+cn.c2p.mes.framework.banner.config.MesBannerAutoConfiguration

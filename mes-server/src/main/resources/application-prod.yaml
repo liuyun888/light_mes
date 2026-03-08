@@ -1,0 +1,11 @@
+# 生产环境配置（爱签使用生产 API）
+# 启动方式：spring.profiles.active=prod 或 -Dspring.profiles.active=prod
+# 小程序业务域名需配置：gface.asign.cn、gxcx.asign.cn、gzuul.asign.cn（按爱签要求）
+
+netsign:
+  api-address: https://gapi.asign.cn/  # 生产环境 API（按爱签指南 step3）
+  app-id: 231454665
+  private-key-path: /Users/liuyun/Documents/workspace/轻MES/qmsk-mes/mes-server/src/main/resources/keys/aiQian/netsign_private_key.pem
+  contract-file-path: /Users/liuyun/Documents/workspace/轻MES/qmsk-mes/mes-server/src/main/resources/keys/aiQian/contract.pdf
+  template-no:
+  notify-url:

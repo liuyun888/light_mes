@@ -1,0 +1,2 @@
+cn.c2p.mes.framework.redis.config.MesRedisAutoConfiguration
+cn.c2p.mes.framework.redis.config.MesCacheAutoConfiguration

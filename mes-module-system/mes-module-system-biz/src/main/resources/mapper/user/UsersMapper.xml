@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.c2p.mes.module.system.dal.mysql.user.AdminUserMapper">
+
+    <select id="selectUserPage" resultType="cn.c2p.mes.module.system.controller.admin.user.vo.user.UserRespVO">
+        SELECT
+        su.*,
+        sd.org_shortname AS deptName,
+        GROUP_CONCAT( DISTINCT sr_all.`name` ORDER BY sr_all.`name` SEPARATOR ',' ) AS roleName,
+        CONCAT( '[', GROUP_CONCAT( DISTINCT sr_all.id ORDER BY sr_all.id SEPARATOR ',' ), ']' ) AS roleIds
+        FROM
+        system_users su
+        JOIN system_dept sd ON sd.id = su.dept_id and sd.deleted = 0
+        JOIN system_user_role sur_all ON su.id = sur_all.user_id and sur_all.deleted = 0
+        JOIN system_role sr_all ON sur_all.role_id = sr_all.id and sr_all.deleted = 0
+        WHERE
+        su.id IN (
+            SELECT DISTINCT
+            sur.user_id
+            FROM
+            system_user_role sur
+            JOIN system_role sr ON sur.role_id = sr.id
+            WHERE
+            sr.deleted = 0
+            and sur.deleted = 0
+            <if test="pageReqVO.roleName != null and pageReqVO.roleName != ''">
+                AND sr.name like CONCAT('%', #{pageReqVO.roleName}, '%')
+            </if>
+        )
+        AND su.deleted = 0
+        <if test="pageReqVO.username != null and pageReqVO.username != ''">
+            AND su.username like CONCAT('%', #{pageReqVO.username}, '%')
+        </if>
+        <if test="pageReqVO.realName != null and pageReqVO.realName != ''">
+            AND su.real_name like CONCAT('%', #{pageReqVO.realName}, '%')
+        </if>
+        <if test="pageReqVO.mobile != null and pageReqVO.mobile != ''">
+            AND su.mobile like CONCAT('%', #{pageReqVO.mobile}, '%')
+        </if>
+        <if test="pageReqVO.status != null and pageReqVO.status != ''">
+            AND su.status = #{pageReqVO.status}
+        </if>
+        <if test="pageReqVO.createTime != null and pageReqVO.createTime.length > 1">
+            AND su.create_time BETWEEN #{pageReqVO.createTime[0]} AND #{pageReqVO.createTime[1]}
+        </if>
+        <if test="pageReqVO.deptId != null and pageReqVO.deptId != ''">
+            AND su.dept_id = #{pageReqVO.deptId}
+        </if>
+        <if test="pageReqVO.deptIdList != null and pageReqVO.deptIdList.size > 0">
+            AND su.dept_id IN
+            <foreach collection="pageReqVO.deptIdList" item="deptId" open="(" separator="," close=")">
+                #{deptId}
+            </foreach>
+        </if>
+        GROUP BY  su.id, sd.org_shortname;
+    </select>
+</mapper>

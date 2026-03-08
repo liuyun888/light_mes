@@ -1,0 +1,2 @@
+cn.c2p.mes.framework.quartz.config.MesQuartzAutoConfiguration
+cn.c2p.mes.framework.quartz.config.MesAsyncAutoConfiguration

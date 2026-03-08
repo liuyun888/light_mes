@@ -1,0 +1,2 @@
+cn.c2p.mes.framework.tracer.config.MesTracerAutoConfiguration
+cn.c2p.mes.framework.tracer.config.MesMetricsAutoConfiguration

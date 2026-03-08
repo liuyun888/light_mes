@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <groupId>cn.c2p.boot</groupId>
+        <artifactId>mes</artifactId>
+        <version>${revision}</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <artifactId>mes-server</artifactId>
+    <packaging>jar</packaging>
+
+    <name>${project.artifactId}</name>
+    <description>
+        后端 Server 的主项目，通过引入需要 mes-module-xxx 的依赖，
+        从而实现提供 RESTful API 给 mes-ui-admin、mes-ui-user 等前端项目。
+        本质上来说，它就是个空壳（容器）！
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>cn.c2p.boot</groupId>
+            <artifactId>mes-module-system-biz</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>cn.c2p.boot</groupId>
+            <artifactId>mes-module-infra-biz</artifactId>
+            <version>${revision}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>cn.c2p.boot</groupId>
+            <artifactId>mes-module-backend-biz</artifactId>
+            <version>${revision}</version>
+        </dependency>
+
+        <!-- netsign-sdk 需在 mes-server 显式声明，确保 addClasspath 将其加入 MANIFEST.MF -->
+        <dependency>
+            <groupId>com.ancun.netsign</groupId>
+            <artifactId>netsign-sdk</artifactId>
+            <version>3.0.22.mix</version>
+            <scope>system</scope>
+            <systemPath>${project.basedir}/src/main/resources/lib/netsign-sdk-3.0.22.mix.jar</systemPath>
+        </dependency>
+
+        <!-- spring boot 配置所需依赖 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- 服务保障相关 -->
+        <dependency>
+            <groupId>cn.c2p.boot</groupId>
+            <artifactId>mes-spring-boot-starter-protection</artifactId>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <!-- 设置构建的 jar 包名 -->
+        <finalName>${project.artifactId}</finalName>
+        <plugins>
+            <!-- Spring Boot 插件：支持 mvn spring-boot:run 本地启动（不 repackage，与下方 maven-jar-plugin 并存） -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <version>${spring.boot.version}</version>
+            </plugin>
+
+            <!-- 打JAR包，不包含依赖文件；显式剔除配置文件 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.4.1</version>
+                <configuration>
+                    <!--${project.root}为项目配置的环境变量，下同-->
+                    <outputDirectory>${project.root}/${output.jar.file.path}</outputDirectory>
+                    <!-- 将配置文件排除在jar包 -->
+                    <excludes>
+                        <exclude>*.properties</exclude>
+                        <exclude>*.yml</exclude>
+                        <exclude>*.xml</exclude>
+                        <exclude>*.txt</exclude>
+                    </excludes>
+                    <archive>
+                        <!-- 生成的jar中，包含pom.xml和pom.properties这两个文件 -->
+                        <addMavenDescriptor>false</addMavenDescriptor>
+                        <!-- 生成MANIFEST.MF的设置 -->
+                        <manifest>
+                            <!--这个属性特别关键，如果没有这个属性，有时候我们引用的包maven库 下面可能会有多个包，并且只有一个是正确的，
+                            其余的可能是带时间戳的，此时会在classpath下面把那个带时间戳的给添加上去，然后我们 在依赖打包的时候，
+                            打的是正确的，所以两头会对不上，报错。 -->
+                            <useUniqueVersions>false</useUniqueVersions>
+                            <!-- 为依赖包添加路径, 这些路径会写在MANIFEST文件的Class-Path下 -->
+                            <addClasspath>true</addClasspath>
+                            <!-- MANIFEST.MF 中 Class-Path 各个依赖加入前缀 -->
+                            <!--这个jar所依赖的jar包添加classPath的时候的前缀，需要 下面maven-dependency-plugin插件补充-->
+                            <!--一定要找对目录，否则jar找不到依赖lib，前边加../是因为jar在bin下，而bin与lib是平级目录-->
+                            <classpathPrefix>../${output.dependence.file.path}</classpathPrefix>
+                            <!--指定jar启动入口类 -->
+                            <mainClass>cn.c2p.mes.server.MesServerApplication</mainClass>
+                        </manifest>
+                        <!-- 注意：不要在此处添加 manifestEntries.Class-Path，否则会覆盖 addClasspath 生成的 lib 依赖列表，导致 NoClassDefFoundError -->
+                    </archive>
+                </configuration>
+            </plugin>
+            
+            <!-- 复制依赖的jar包到指定的文件夹里 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <!-- 复制Maven依赖 -->
+                    <execution>
+                        <id>copy-dependencies</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>copy-dependencies</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.root}/${output.dependence.file.path}</outputDirectory>
+                            <excludeTransitive>false</excludeTransitive>
+                            <stripVersion>false</stripVersion>
+                            <includeScope>runtime</includeScope>
+                            <excludeArtifactIds>common,coo</excludeArtifactIds>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- maven-resources-plugin 复制本地 jar 到 lib，filtering=false 避免损坏二进制 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>3.4.0</version>
+                <executions>
+                    <execution>
+                        <id>copy-local-libs</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.root}/${output.dependence.file.path}</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>${project.basedir}/src/main/resources/lib</directory>
+                                    <includes>
+                                        <include>*.jar</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- 将 system scope 的 netsign-sdk 追加到 MANIFEST.MF Class-Path（addClasspath 不包含 system） -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <version>3.1.0</version>
+                <executions>
+                    <execution>
+                        <id>append-netsign-to-classpath</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <target>
+                                <copy file="${project.root}/${output.jar.file.path}/${project.build.finalName}.jar"
+                                      tofile="${project.root}/${output.jar.file.path}/${project.build.finalName}.jar.bak"/>
+                                <exec executable="unzip" dir="${project.root}/${output.jar.file.path}">
+                                    <arg value="-o"/>
+                                    <arg value="-d"/>
+                                    <arg value="${project.build.directory}/manifest-extract"/>
+                                    <arg value="${project.build.finalName}.jar"/>
+                                    <arg value="META-INF/MANIFEST.MF"/>
+                                </exec>
+                                <!-- 在 Main-Class 前追加 netsign-sdk，Class-Path 各条目以空格分隔 -->
+                                <exec executable="perl" dir="${project.build.directory}/manifest-extract">
+                                    <arg value="-i"/>
+                                    <arg value="-pe"/>
+                                    <arg value="s/Main-Class:/ ..\/${output.dependence.file.path}netsign-sdk-3.0.22.mix.jar\nMain-Class:/"/>
+                                    <arg value="META-INF/MANIFEST.MF"/>
+                                </exec>
+                                <exec executable="jar" dir="${project.root}/${output.jar.file.path}">
+                                    <arg value="ufm"/>
+                                    <arg value="${project.build.finalName}.jar"/>
+                                    <arg value="${project.build.directory}/manifest-extract/META-INF/MANIFEST.MF"/>
+                                </exec>
+                            </target>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
