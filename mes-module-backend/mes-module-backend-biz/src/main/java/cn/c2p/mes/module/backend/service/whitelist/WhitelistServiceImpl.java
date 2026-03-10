@@ -23,18 +23,10 @@ import java.util.stream.Collectors;
 
 import cn.c2p.mes.module.backend.controller.admin.whitelist.vo.*;
 import cn.c2p.mes.module.backend.dal.dataobject.whitelist.WhitelistDO;
-import cn.c2p.mes.module.backend.dal.dataobject.worktask.WorkTaskDO;
-import cn.c2p.mes.module.backend.dal.dataobject.workorder.WorkOrderDO;
-import cn.c2p.mes.module.backend.dal.dataobject.commissionflow.CommissionFlowDO;
-import cn.c2p.mes.module.backend.dal.dataobject.userinfo.UserInfoDO;
 import cn.c2p.mes.framework.common.pojo.PageResult;
 import cn.c2p.mes.framework.common.util.object.BeanUtils;
 
 import cn.c2p.mes.module.backend.dal.mysql.whitelist.WhitelistMapper;
-import cn.c2p.mes.module.backend.dal.mysql.worktask.WorkTaskMapper;
-import cn.c2p.mes.module.backend.dal.mysql.workorder.WorkOrderMapper;
-import cn.c2p.mes.module.backend.dal.mysql.commissionflow.CommissionFlowMapper;
-import cn.c2p.mes.module.backend.dal.mysql.userinfo.UserInfoMapper;
 
 import static cn.c2p.mes.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.c2p.mes.module.backend.enums.ErrorCodeConstants.*;
@@ -59,14 +51,6 @@ public class WhitelistServiceImpl implements WhitelistService {
     private DeptService deptService;
     @Resource
     private WhitelistMapper whitelistMapper;
-    @Resource
-    private WorkTaskMapper workTaskMapper;
-    @Resource
-    private WorkOrderMapper workOrderMapper;
-    @Resource
-    private CommissionFlowMapper commissionFlowMapper;
-    @Resource
-    private UserInfoMapper userInfoMapper;
 
     // 盐值，用于加密
     private static final String SALT = "C3LYzSV948591";
@@ -181,64 +165,8 @@ public class WhitelistServiceImpl implements WhitelistService {
         IndexVO vo = new IndexVO();
         vo.setRemainAmount(BigDecimal.ZERO);
 
-        // 任务统计
-        vo.setTaskCount(workTaskMapper.selectCount());
-        vo.setTaskYesterday(workTaskMapper.selectCount(new LambdaQueryWrapperX<WorkTaskDO>()
-                .ge(WorkTaskDO::getCreateTime, yesterdayStart).lt(WorkTaskDO::getCreateTime, todayStart)));
-        vo.setTaskMonth(workTaskMapper.selectCount(new LambdaQueryWrapperX<WorkTaskDO>()
-                .ge(WorkTaskDO::getCreateTime, monthStart)));
+        // 统计
 
-        // 订单统计
-        vo.setOrderCount(workOrderMapper.selectCount());
-        vo.setOrderYesterday(workOrderMapper.selectCount(new LambdaQueryWrapperX<WorkOrderDO>()
-                .ge(WorkOrderDO::getCreateTime, yesterdayStart).lt(WorkOrderDO::getCreateTime, todayStart)));
-        vo.setOrderMonth(workOrderMapper.selectCount(new LambdaQueryWrapperX<WorkOrderDO>()
-                .ge(WorkOrderDO::getCreateTime, monthStart)));
-
-        // 待审核订单（状态=2）
-        vo.setPendingAuditCount(workOrderMapper.selectCount(WorkOrderDO::getStatus, ORDER_STATUS_PENDING_AUDIT));
-        vo.setPendingAuditYesterday(workOrderMapper.selectCount(new LambdaQueryWrapperX<WorkOrderDO>()
-                .eq(WorkOrderDO::getStatus, ORDER_STATUS_PENDING_AUDIT)
-                .ge(WorkOrderDO::getCreateTime, yesterdayStart).lt(WorkOrderDO::getCreateTime, todayStart)));
-        vo.setPendingAuditMonth(workOrderMapper.selectCount(new LambdaQueryWrapperX<WorkOrderDO>()
-                .eq(WorkOrderDO::getStatus, ORDER_STATUS_PENDING_AUDIT)
-                .ge(WorkOrderDO::getCreateTime, monthStart)));
-
-        // 已签约人数（人员表中合同编号 contractNo 不为空）
-        vo.setSignedContractCount(userInfoMapper.selectCount(new LambdaQueryWrapperX<UserInfoDO>()
-                .isNotNull(UserInfoDO::getContractNo).ne(UserInfoDO::getContractNo, "")));
-        vo.setSignedContractYesterday(0L);
-        vo.setSignedContractMonth(0L);
-
-        // 结算金额（已发放，状态=2）：总、昨日、本月
-        String yesterdayStartStr = yesterdayStart.format(fmt);
-        String yesterdayEndStr = todayStart.format(fmt);
-        String monthStartStr = monthStart.format(fmt);
-        String nowStr = LocalDateTime.now().format(fmt);
-        BigDecimal commissionY = commissionFlowMapper.sumRealAmountByStatusAndDateRange(COMMISSION_STATUS_SUCCESS, yesterdayStartStr, yesterdayEndStr);
-        BigDecimal commissionM = commissionFlowMapper.sumRealAmountByStatusAndDateRange(COMMISSION_STATUS_SUCCESS, monthStartStr, nowStr);
-        vo.setCommissionYesterday(commissionY != null ? commissionY : BigDecimal.ZERO);
-        vo.setCommissionMonth(commissionM != null ? commissionM : BigDecimal.ZERO);
-        BigDecimal commissionTotal = commissionFlowMapper.sumRealAmountByStatusAndDateRange(COMMISSION_STATUS_SUCCESS, "1970-01-01 00:00:00", nowStr);
-        vo.setCommissionTotal(commissionTotal != null ? commissionTotal : BigDecimal.ZERO);
-
-        // 员工/用户数
-        vo.setUserCount(userInfoMapper.selectCount());
-        vo.setUserYesterday(userInfoMapper.selectCount(new LambdaQueryWrapperX<UserInfoDO>()
-                .ge(UserInfoDO::getCreateTime, yesterdayStart).lt(UserInfoDO::getCreateTime, todayStart)));
-        vo.setUserMonth(userInfoMapper.selectCount(new LambdaQueryWrapperX<UserInfoDO>()
-                .ge(UserInfoDO::getCreateTime, monthStart)));
-
-        // 最近30天订单趋势（折线图）
-        String startStr = last30Start.format(fmt);
-        String endStr = LocalDateTime.now().format(fmt);
-        List<UserDateCountVO> orderDateList = workOrderMapper.selectOrderCountByDateRange(startStr, endStr);
-        int cumulative = 0;
-        for (UserDateCountVO item : orderDateList) {
-            cumulative += (item.getCount() != null ? item.getCount() : 0);
-            item.setCumulativeCount(cumulative);
-        }
-        vo.setOrderDateCountVOList(orderDateList);
 
         return vo;
     }

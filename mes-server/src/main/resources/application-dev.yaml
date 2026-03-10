@@ -151,22 +151,6 @@ logging:
     org.springframework: warn
     org.mybatis: error # 配置 MyBatis 的日志级别为 debug
 
---- #################### 电子签章相关配置（爱签 - 微信小程序 H5 域名配置指南）####################
-# step1: 爱签开放平台 → 应用中心 → 我的应用 → 对应应用「配置」→ 应用配置 → 小程序校验 → 上传校验文件
-# step2: 小程序业务域名（微信公众平台 → 开发管理 → 开发设置 → 业务域名）：
-#   【测试】人脸: bpreface.asign.cn  web: bpre.asign.cn  回调: bh5.asign.cn  api: bprev.asign.cn
-#   【生产】人脸: gface.asign.cn     web: gxcx.asign.cn  回调: gzuul.asign.cn  api: gapi.asign.cn
-# step3: 切换调用地址（本配置）：dev=bprev.asign.cn  prod=gapi.asign.cn
-# step4: 提供 APPID 给爱签客服，由爱签根据 APPID 配置
-# step5: faceAuthMode=4（微信小程序端）已在代码中固定
-# 注意：private-key 必须是「应用私钥」PKCS#8 格式的 Base64（爱签开放平台下载）
-netsign:
-  api-address: https://bprev.asign.cn/  # 测试环境 API（按爱签指南 step3）；生产见 application-prod.yaml
-  app-id: 231454665  # 应用ID（爱签开放平台，step4 需提供此 APPID 给爱签客服配置）
-  private-key-path: /Volumes/DataSpace/workspace/轻MES/qmsk-mes/mes-server/src/main/resources/keys/aiQian/netsign_private_key.pem
-  contract-file-path: /Volumes/DataSpace/workspace/轻MES/qmsk-mes/mes-server/src/main/resources/keys/aiQian/contract.pdf
-  template-no:
-  notify-url:   # 合同创建/签署回调（可选），测试可填 https://bh5.asign.cn/xxx，生产填 https://gzuul.asign.cn/xxx
 
 --- #################### 微信公众号相关配置 ####################
 wx: # 参见 https://github.com/Wechat-Group/WxJava/blob/develop/spring-boot-starters/wx-java-mp-spring-boot-starter/README.md 文档
@@ -225,8 +209,7 @@ justauth:
 
 upload:
   path: /Users/liuyun/Documents/workspace/保服/upload
-pdfUpload:
-  path: /Users/liuyun/Documents/workspace/保服/upload
+
 
 app:
   api:
@@ -237,8 +220,3 @@ business:
   # 流水审核权限
   auditId: 2973
 
-remote-api: # 新增远程接口配置
-  bank-water:
-    base-url: http://127.0.0.1:48080
-    client-id: yonggong666
-    api-secret: yonggong666

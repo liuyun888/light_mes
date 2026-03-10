@@ -115,19 +115,7 @@
             <artifactId>itext-asian</artifactId>
             <version>5.2.0</version>
         </dependency>
-        <!-- 爱签 SDK 日志过滤器依赖 iText 7 的 PdfReader，需单独引入 kernel 避免 NoClassDefFoundError -->
-        <dependency>
-            <groupId>com.itextpdf</groupId>
-            <artifactId>kernel</artifactId>
-            <version>7.2.5</version>
-        </dependency>
-        <dependency>
-            <artifactId>netsign-sdk</artifactId>
-            <groupId>com.ancun.netsign</groupId>
-            <version>3.0.22.mix</version>
-            <scope>system</scope>
-            <systemPath>${lib.path}/netsign-sdk-3.0.22.mix.jar</systemPath>
-        </dependency>
+
     </dependencies>
 
 

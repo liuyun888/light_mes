@@ -298,9 +298,4 @@ logging:
   level:
     cn.c2p.mes.module.backend.common.service.BankCardVerificationService: DEBUG
 
-vira:
-  ai:
-    face:
-      service:
-        url: http://localhost:8002
 

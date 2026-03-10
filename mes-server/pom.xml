@@ -37,15 +37,6 @@
             <version>${revision}</version>
         </dependency>
 
-        <!-- netsign-sdk 需在 mes-server 显式声明，确保 addClasspath 将其加入 MANIFEST.MF -->
-        <dependency>
-            <groupId>com.ancun.netsign</groupId>
-            <artifactId>netsign-sdk</artifactId>
-            <version>3.0.22.mix</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/src/main/resources/lib/netsign-sdk-3.0.22.mix.jar</systemPath>
-        </dependency>
-
         <!-- spring boot 配置所需依赖 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
