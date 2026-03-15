@@ -271,9 +271,9 @@ mes:
 debug: false
 
 rsa:
-  private-key-path: /Volumes/DataSpace/workspace/轻MES/qmsk-mes/mes-server/src/main/resources/keys/private_key.pem
-  public-key-path: /Volumes/DataSpace/workspace/轻MES/qmsk-mes/mes-server/src/main/resources/keys/public_key.pem
-  frontend-public-key-path: /Volumes/DataSpace/workspace/轻MES/qmsk-mes/mes-server/src/main/resources/keys/frontend_public_key.pem
+  private-key-path: /Users/liuyunkai/Documents/workspace/轻MES/light-mes/mes-server/src/main/resources/keys/private_key.pem
+  public-key-path: /Users/liuyunkai/Documents/workspace/轻MES/light-mes/mes-server/src/main/resources/keys/public_key.pem
+  frontend-public-key-path: /Users/liuyunkai/Documents/workspace/轻MES/light-mes/mes-server/src/main/resources/keys/frontend_public_key.pem
 
 # 公共配置
 upload:

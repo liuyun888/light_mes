@@ -46,9 +46,9 @@ spring:
       primary: master
       datasource:
         master:
-          url: jdbc:mysql://117.78.11.25:3306/mes?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&rewriteBatchedStatements=true # MySQL Connector/J 8.X 连接的示例
-          username: mes
-          password: bNfLHDwzSwMwkHMyqmsk
+          url: jdbc:mysql://127.0.0.1:3306/mes?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&rewriteBatchedStatements=true # MySQL Connector/J 8.X 连接的示例
+          username: root
+          password: LiuYunQm6@*
 
   #        slave: # 模拟从库，可根据自己需要修改
   #          lazy: true # 开启懒加载，保证启动速度
@@ -208,7 +208,7 @@ justauth:
 
 
 upload:
-  path: /Users/liuyun/Documents/workspace/保服/upload
+  path: /Users/liuyunkai/Documents/workspace/轻MES/light-mes/upload
 
 
 app:

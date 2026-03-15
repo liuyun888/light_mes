@@ -35,15 +35,8 @@
         <spring.boot.version>3.3.4</spring.boot.version>
         <mapstruct.version>1.6.2</mapstruct.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <!--依赖输出目录-->
-        <output.dependence.file.path>lib/</output.dependence.file.path>
-        <!--jar输出目录-->
-        <output.jar.file.path>bin/</output.jar.file.path>
-        <!--配置文件输出目录-->
+        <!-- 外置配置目录（用于 mes-server MANIFEST Class-Path） -->
         <output.resource.file.path>config/</output.resource.file.path>
-        <project.root>${project.basedir}/jarpackage</project.root>
-        <!-- 本地jar包目录 -->
-        <local.lib.path>${project.basedir}/src/main/resources/lib</local.lib.path>
     </properties>
 
     <dependencyManagement>
@@ -133,126 +126,7 @@
                     </execution>
                 </executions>
             </plugin>
-            <!-- 打JAR包，不包含依赖文件；显式剔除配置文件 -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-jar-plugin</artifactId>
-                <configuration>
-                    <!--${project.root}为项目配置的环境变量，下同-->
-                    <outputDirectory>${project.root}/${output.jar.file.path}</outputDirectory>
-                    <!-- 将配置文件排除在jar包 -->
-                    <excludes>
-                        <exclude>*.properties</exclude>
-                        <exclude>*.yml</exclude>
-                        <exclude>*.xml</exclude>
-                        <exclude>*.txt</exclude>
-                    </excludes>
-                    <archive>
-                        <!-- 生成的jar中，包含pom.xml和pom.properties这两个文件 -->
-                        <addMavenDescriptor>false</addMavenDescriptor>
-                        <!-- 生成MANIFEST.MF的设置 -->
-                        <manifest>
-                            <!--这个属性特别关键，如果没有这个属性，有时候我们引用的包maven库 下面可能会有多个包，并且只有一个是正确的，
-                            其余的可能是带时间戳的，此时会在classpath下面把那个带时间戳的给添加上去，然后我们 在依赖打包的时候，
-                            打的是正确的，所以两头会对不上，报错。 -->
-                            <useUniqueVersions>false</useUniqueVersions>
-                            <!-- 为依赖包添加路径, 这些路径会写在MANIFEST文件的Class-Path下 -->
-                            <addClasspath>true</addClasspath>
-                            <!-- MANIFEST.MF 中 Class-Path 各个依赖加入前缀 -->
-                            <!--这个jar所依赖的jar包添加classPath的时候的前缀，需要 下面maven-dependency-plugin插件补充-->
-                            <!--一定要找对目录，否则jar找不到依赖lib，前边加../是因为jar在bin下，而bin与lib是平级目录-->
-                            <classpathPrefix>../${output.dependence.file.path}</classpathPrefix>
-                            <!--指定jar启动入口类 -->
-                            <mainClass>cn.c2p.mes.server.MesServerApplication</mainClass>
-                        </manifest>
-                        <manifestEntries>
-                            <!-- 假如这个项目可能要引入一些外部资源，但是你打包的时候并不想把 这些资源文件打进包里面，这个时候你必须在
-                            这边额外指定一些这些资源文件的路径,假如你的pom文件里面配置了 <scope>system</scope>,就是你依赖是你本地的
-                            资源，这个时候使用这个插件，classPath里面是不会添加，所以你得手动把这个依赖添加进这个地方 -->
-                            <!--MANIFEST.MF 中 Class-Path 加入自定义路径，多个路径用空格隔开 -->
-                            <!--此处resources文件夹的内容，需要maven-resources-plugin插件补充上-->
-                            <!-- 手动添加本地jar包到Class-Path -->
-                            <Class-Path>
-                                ../${output.resource.file.path}
-                                ../${output.dependence.file.path}netsign-sdk-3.0.22.mix.jar
-                            </Class-Path>
-                        </manifestEntries>
-                    </archive>
-                    <classesDirectory/>
-                    <testClassesDirectory/>
-                </configuration>
-            </plugin>
-            <!-- 复制依赖的jar包到指定的文件夹里 -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-dependency-plugin</artifactId>
-                <executions>
-                    <!-- 复制 Maven 依赖（runtime = compile + runtime） -->
-                    <execution>
-                        <id>copy-dependencies</id>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>copy-dependencies</goal>
-                        </goals>
-                        <configuration>
-                            <outputDirectory>${project.root}/${output.dependence.file.path}</outputDirectory>
-                            <excludeTransitive>false</excludeTransitive>
-                            <stripVersion>false</stripVersion>
-                            <includeScope>runtime</includeScope>
-                            <excludeArtifactIds>common,coo</excludeArtifactIds>
-                        </configuration>
-                    </execution>
-                    <!-- 复制 system scope 依赖（如 netsign-sdk） -->
-                    <execution>
-                        <id>copy-system-dependencies</id>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>copy-dependencies</goal>
-                        </goals>
-                        <configuration>
-                            <outputDirectory>${project.root}/${output.dependence.file.path}</outputDirectory>
-                            <excludeTransitive>false</excludeTransitive>
-                            <stripVersion>false</stripVersion>
-                            <includeScope>system</includeScope>
-                            <excludeArtifactIds>common,coo</excludeArtifactIds>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-
-            <!-- maven-resources-plugin 仅复制本地 jar 到 lib，配置文件由 server 模块处理 -->
-            <!-- 注意：不要将 copy-resources 输出到 lib，否则可能覆盖/损坏 copy-dependencies 复制的 jar -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-resources-plugin</artifactId>
-                <configuration>
-                    <nonFilteredFileExtensions>
-                        <nonFilteredFileExtension>jar</nonFilteredFileExtension>
-                    </nonFilteredFileExtensions>
-                </configuration>
-                <executions>
-                    <!-- 复制 mes-server 的本地 jar 到 lib -->
-                    <execution>
-                        <id>copy-local-libs</id>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>copy-resources</goal>
-                        </goals>
-                        <configuration>
-                            <outputDirectory>${project.root}/${output.dependence.file.path}</outputDirectory>
-                            <resources>
-                                <resource>
-                                    <directory>${project.basedir}/mes-server/src/main/resources/lib</directory>
-                                    <includes>
-                                        <include>*.jar</include>
-                                    </includes>
-                                </resource>
-                            </resources>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-
+            <!-- jar 与依赖仅由 mes-server 产出到 mes-server/target（无 jarpackage）。仅打 server 可执行：mvn package -pl mes-server -am；被依赖子模块仍会生成 target（构建顺序要求）。 -->
         </plugins>
     </build>
 
