@@ -27,34 +27,33 @@ public interface ErrorCodeConstants {
     ErrorCode ADMIN_UPLOAD_NOT_EXISTS = new ErrorCode(8001, "文件上传不存在");
     ErrorCode ADMIN_UPLOAD_GROUP_NOT_EXISTS = new ErrorCode(8002, "文件上传分组不存在");
 
-    ErrorCode COMMISSION_FLOW_NOT_EXISTS = new ErrorCode(8002, "轻MES-佣金流水不存在");
-    ErrorCode COMMISSION_FLOW_STATUS_NOT_PENDING = new ErrorCode(8010, "仅待同步状态的流水可同步保服");
-    ErrorCode COMMISSION_FLOW_USER_BANK_INCOMPLETE = new ErrorCode(8011, "用户银行卡信息不完整，无法同步保服");
-    ErrorCode OPERATION_LOG_NOT_EXISTS = new ErrorCode(8002, "轻MES-业务操作日志不存在");
-    ErrorCode TAX_CONFIG_NOT_EXISTS = new ErrorCode(8002, "轻MES-个税配置不存在");
-    ErrorCode USER_INFO_NOT_EXISTS = new ErrorCode(8002, "轻MES-人员信息不存在");
-    ErrorCode WORK_CONTRACT_NOT_EXISTS = new ErrorCode(8002, "轻MES-电子合同不存在");
-    ErrorCode WORK_ORDER_NOT_EXISTS = new ErrorCode(8002, "轻MES-任务订单不存在");
-    ErrorCode WORK_ORDER_STATUS_NOT_PENDING_AUDIT = new ErrorCode(8004, "仅待审核状态的工单可确认");
-    ErrorCode WORK_TASK_NOT_EXISTS = new ErrorCode(8002, "轻MES-任务不存在");
-    ErrorCode WORK_TASK_STATUS_NOT_DRAFT = new ErrorCode(8003, "仅草稿状态任务可审核");
+    ErrorCode FILTER_SCHEME_NOT_EXISTS = new ErrorCode(8002, "筛选方案（APP端数据可见范围控制）不存在");
+    ErrorCode NO_RULE_NOT_EXISTS = new ErrorCode(8002, "编号规则配置不存在");
+    ErrorCode CUSTOM_FORM_ITEM_NOT_EXISTS = new ErrorCode(8002, "自定义表单明细（每行对应一个工单）不存在");
+    ErrorCode CUSTOM_FORM_NOT_EXISTS = new ErrorCode(8002, "自定义表单单据（批量工单来源）不存在");
+    ErrorCode CUSTOM_FORM_CONFIG_NOT_EXISTS = new ErrorCode(8002, "自定义表单配置（功能开关）不存在");
+    ErrorCode RECORD_VALIDATE_RULE_NOT_EXISTS = new ErrorCode(8002, "报工表单提交校验规则不存在");
+    ErrorCode CUSTOM_FIELD_NOT_EXISTS = new ErrorCode(8002, "自定义字段配置（各模块扩展字段定义）不存在");
+    ErrorCode OPERATION_LOG_NOT_EXISTS = new ErrorCode(8002, "操作日志（工单/任务/报工/库存变更记录）不存在");
+    ErrorCode STOCK_TRANSACTION_NOT_EXISTS = new ErrorCode(8003, "库存收发明细流水不存在");
+    ErrorCode OUTBOUND_ITEM_NOT_EXISTS = new ErrorCode(8003, "出库单明细不存在");
+    ErrorCode OUTBOUND_ORDER_NOT_EXISTS = new ErrorCode(8003, "出库单不存在");
+    ErrorCode INBOUND_ITEM_NOT_EXISTS = new ErrorCode(8003, "入库单明细不存在");
+    ErrorCode INBOUND_ORDER_NOT_EXISTS = new ErrorCode(8003, "入库单不存在");
+    ErrorCode RECORD_NOT_EXISTS = new ErrorCode(8003, "报工记录不存在");
+    ErrorCode CUSTOM_EVENT_NOT_EXISTS = new ErrorCode(8004, "自定义事件规则（自动化触发配置）不存在");
+    ErrorCode TASK_NOT_EXISTS = new ErrorCode(8004, "工序任务（工单下每道工序对应一条记录）不存在");
+    ErrorCode WORK_ORDER_NOT_EXISTS = new ErrorCode(8004, "生产工单不存在");
+    ErrorCode USER_EXT_NOT_EXISTS = new ErrorCode(8004, "MES用户扩展信息（虚拟用户/权限覆盖）不存在");
+    ErrorCode WAGE_CONFIG_NOT_EXISTS = new ErrorCode(8004, "绩效工资配置（工价明细）不存在");
+    ErrorCode COLUMN_CONFIG_NOT_EXISTS = new ErrorCode(8004, "列配置（用户级别）不存在");
+    ErrorCode WAGE_RULE_NOT_EXISTS = new ErrorCode(8004, "绩效工资匹配规则不存在");
+    ErrorCode ROUTE_PROCEDURE_NOT_EXISTS = new ErrorCode(8004, "工艺路线-工序关联（有序）不存在");
+    ErrorCode ROUTE_NOT_EXISTS = new ErrorCode(8005, "工艺路线不存在");
+    ErrorCode DEFECT_ITEM_NOT_EXISTS = new ErrorCode(8005, "不良品项不存在");
+    ErrorCode PRODUCT_NOT_EXISTS = new ErrorCode(8005, "产品定义不存在");
+    ErrorCode PROCEDURE_NOT_EXISTS = new ErrorCode(8006, "工序定义不存在");
+    ErrorCode UNIT_NOT_EXISTS = new ErrorCode(8006, "计量单位不存在");
 
-    // ========== 会员端登录 ==========
-    ErrorCode WECHAT_LOGIN_OPENID_EMPTY = new ErrorCode(9001, "微信登录获取 openid 失败");
-    ErrorCode WECHAT_PHONE_EMPTY = new ErrorCode(9002, "手机号快捷验证获取手机号失败");
-    ErrorCode MEMBER_TOKEN_INVALID = new ErrorCode(9003, "登录已过期，请重新登录");
-
-    // ========== 会员端实名认证 ==========
-    ErrorCode MOBILE_ALREADY_VERIFIED = new ErrorCode(9010, "该手机号已被其他用户实名认证使用，请更换手机号");
-    ErrorCode ID_CARD_ALREADY_VERIFIED = new ErrorCode(9011, "该身份证号已被其他用户实名认证使用，请更换身份证号");
-
-    // ========== 会员端任务认领 ==========
-    ErrorCode TASK_NOT_SIGNED = new ErrorCode(9020, "请先完成签约后再领取任务");
-    ErrorCode TASK_ALREADY_RECEIVED = new ErrorCode(9021, "您已领取过该任务");
-    ErrorCode TASK_FULL = new ErrorCode(9022, "该任务已被领完");
-    ErrorCode TASK_CANNOT_RECEIVE = new ErrorCode(9023, "任务已结束或不存在，无法领取");
-    ErrorCode TASK_NO_DEPT = new ErrorCode(9024, "您尚未分配所属部门，无法领取任务，请联系管理员");
-    ErrorCode TASK_DEPT_MISMATCH = new ErrorCode(9025, "您只能领取本部门的任务");
-    ErrorCode WORK_ORDER_NOT_PENDING_EXECUTE = new ErrorCode(9026, "该工单不是待执行状态，无法去完成");
 }
 

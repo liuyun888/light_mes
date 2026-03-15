@@ -1,0 +1,49 @@
+package cn.c2p.mes.module.mes.dal.mysql.record;
+
+import java.util.*;
+
+import cn.c2p.mes.framework.common.pojo.PageResult;
+import cn.c2p.mes.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.c2p.mes.framework.mybatis.core.mapper.BaseMapperX;
+import cn.c2p.mes.module.mes.dal.dataobject.record.RecordDO;
+import org.apache.ibatis.annotations.Mapper;
+import cn.c2p.mes.module.mes.controller.admin.record.vo.*;
+
+/**
+ * 报工记录 Mapper
+ *
+ * @author QQ
+ */
+@Mapper
+public interface RecordMapper extends BaseMapperX<RecordDO> {
+
+    default PageResult<RecordDO> selectPage(RecordPageReqVO reqVO) {
+        return selectPage(reqVO, new LambdaQueryWrapperX<RecordDO>()
+                .eqIfPresent(RecordDO::getTaskId, reqVO.getTaskId())
+                .eqIfPresent(RecordDO::getWorkOrderId, reqVO.getWorkOrderId())
+                .eqIfPresent(RecordDO::getProcedureId, reqVO.getProcedureId())
+                .likeIfPresent(RecordDO::getProcedureName, reqVO.getProcedureName())
+                .eqIfPresent(RecordDO::getUserId, reqVO.getUserId())
+                .likeIfPresent(RecordDO::getUserName, reqVO.getUserName())
+                .eqIfPresent(RecordDO::getPricingType, reqVO.getPricingType())
+                .eqIfPresent(RecordDO::getReportQty, reqVO.getReportQty())
+                .eqIfPresent(RecordDO::getGoodQty, reqVO.getGoodQty())
+                .eqIfPresent(RecordDO::getDefectQty, reqVO.getDefectQty())
+                .eqIfPresent(RecordDO::getDefectDetail, reqVO.getDefectDetail())
+                .betweenIfPresent(RecordDO::getStartTime, reqVO.getStartTime())
+                .betweenIfPresent(RecordDO::getEndTime, reqVO.getEndTime())
+                .eqIfPresent(RecordDO::getWorkMinutes, reqVO.getWorkMinutes())
+                .eqIfPresent(RecordDO::getWageAmount, reqVO.getWageAmount())
+                .eqIfPresent(RecordDO::getPhotos, reqVO.getPhotos())
+                .eqIfPresent(RecordDO::getCollectData, reqVO.getCollectData())
+                .eqIfPresent(RecordDO::getCustomFields, reqVO.getCustomFields())
+                .eqIfPresent(RecordDO::getStatus, reqVO.getStatus())
+                .eqIfPresent(RecordDO::getApproveUserId, reqVO.getApproveUserId())
+                .betweenIfPresent(RecordDO::getApproveTime, reqVO.getApproveTime())
+                .eqIfPresent(RecordDO::getApproveRemark, reqVO.getApproveRemark())
+                .eqIfPresent(RecordDO::getRemark, reqVO.getRemark())
+                .betweenIfPresent(RecordDO::getCreateTime, reqVO.getCreateTime())
+                .orderByDesc(RecordDO::getId));
+    }
+
+}
