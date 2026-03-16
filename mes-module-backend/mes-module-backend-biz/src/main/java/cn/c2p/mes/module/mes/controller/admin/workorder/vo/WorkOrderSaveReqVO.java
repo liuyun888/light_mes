@@ -23,31 +23,29 @@ public class WorkOrderSaveReqVO {
     @NotNull(message = "产品ID不能为空")
     private Long productId;
 
-    @Schema(description = "产品名称（快照，创建时固化）", requiredMode = Schema.RequiredMode.REQUIRED, example = "张三")
-    @NotEmpty(message = "产品名称（快照，创建时固化）不能为空")
+    @Schema(description = "产品名称（快照，创建时固化）", example = "张三")
     private String productName;
 
-    @Schema(description = "产品编号（快照，创建时固化）", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotEmpty(message = "产品编号（快照，创建时固化）不能为空")
+    @Schema(description = "产品编号（快照，创建时固化）")
     private String productCode;
 
     @Schema(description = "工艺路线ID（快照来源，可为空）", example = "6303")
     private Long routeId;
 
-    @Schema(description = "工单状态：0未开始 1执行中 2已结束 3已取消", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
-    @NotNull(message = "工单状态：0未开始 1执行中 2已结束 3已取消不能为空")
+    @Schema(description = "手动选择的工序ID列表（与 routeId 二选一）")
+    private List<Long> procedureIds;
+
+    @Schema(description = "工单状态：0未开始 1执行中 2已结束 3已取消", example = "0")
     private Integer status;
 
     @Schema(description = "计划数量", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(message = "计划数量不能为空")
     private BigDecimal planQty;
 
-    @Schema(description = "累计良品数（报工汇总）", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotNull(message = "累计良品数（报工汇总）不能为空")
+    @Schema(description = "累计良品数（报工汇总）")
     private BigDecimal goodQty;
 
-    @Schema(description = "累计不良品数（报工汇总）", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotNull(message = "累计不良品数（报工汇总）不能为空")
+    @Schema(description = "累计不良品数（报工汇总）")
     private BigDecimal defectQty;
 
     @Schema(description = "计划开始时间")

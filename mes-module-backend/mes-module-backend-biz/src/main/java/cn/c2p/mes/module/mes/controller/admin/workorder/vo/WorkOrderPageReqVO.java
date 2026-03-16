@@ -47,7 +47,7 @@ public class WorkOrderPageReqVO extends PageParam {
     private LocalDateTime planStart;
 
     @Schema(description = "计划结束时间")
-    private LocalDateTime planEnd;
+    private LocalDateTime[] planEnd;
 
     @Schema(description = "实际开始时间（点 开始 时自动填充）")
     private LocalDateTime actualStart;
@@ -63,6 +63,12 @@ public class WorkOrderPageReqVO extends PageParam {
 
     @Schema(description = "备注", example = "随便")
     private String remark;
+
+    @Schema(description = "是否只看超期未完工（planEnd < 当前时间 且 status in(0,1)）")
+    private Boolean overdue;
+
+    @Schema(description = "视图类型：not_start/processing/due_3days/overdue/overdue_done/today_done/month_done")
+    private String viewType;
 
     @Schema(description = "创建时间")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)

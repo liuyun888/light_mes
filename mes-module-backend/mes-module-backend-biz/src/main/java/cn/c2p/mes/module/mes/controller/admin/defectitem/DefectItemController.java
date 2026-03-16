@@ -8,10 +8,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Operation;
 
-import jakarta.validation.constraints.*;
-import jakarta.validation.*;
-import jakarta.servlet.http.*;
-import java.util.*;
+import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpServletResponse;
+import java.util.List;
 import java.io.IOException;
 
 import cn.c2p.mes.framework.common.pojo.PageParam;
@@ -77,6 +76,14 @@ public class DefectItemController {
     public CommonResult<PageResult<DefectItemRespVO>> getDefectItemPage(@Valid DefectItemPageReqVO pageReqVO) {
         PageResult<DefectItemDO> pageResult = defectItemService.getDefectItemPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, DefectItemRespVO.class));
+    }
+
+    @GetMapping("/list-all-simple")
+    @Operation(summary = "获得全部不良品项列表（下拉）")
+    @PreAuthorize("@ss.hasPermission('mes:defect-item:query')")
+    public CommonResult<List<DefectItemRespVO>> getDefectItemList() {
+        List<DefectItemDO> list = defectItemService.getDefectItemList();
+        return success(BeanUtils.toBean(list, DefectItemRespVO.class));
     }
 
     @GetMapping("/export-excel")

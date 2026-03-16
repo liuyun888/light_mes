@@ -6,6 +6,9 @@ import cn.c2p.mes.framework.common.pojo.PageResult;
 import cn.c2p.mes.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.c2p.mes.framework.mybatis.core.mapper.BaseMapperX;
 import cn.c2p.mes.module.mes.dal.dataobject.task.TaskDO;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 import org.apache.ibatis.annotations.Mapper;
 import cn.c2p.mes.module.mes.controller.admin.task.vo.*;
 
@@ -16,6 +19,41 @@ import cn.c2p.mes.module.mes.controller.admin.task.vo.*;
  */
 @Mapper
 public interface TaskMapper extends BaseMapperX<TaskDO> {
+
+    @Select("SELECT COUNT(1) FROM mes_task WHERE work_order_id = #{workOrderId} AND deleted = 0")
+    Integer countByWorkOrderId(@Param("workOrderId") Long workOrderId);
+
+    default List<TaskDO> selectListByWorkOrderId(Long workOrderId) {
+        return selectList(new LambdaQueryWrapperX<TaskDO>()
+                .eq(TaskDO::getWorkOrderId, workOrderId)
+                .orderByAsc(TaskDO::getSeq));
+    }
+
+    @Update("""
+            UPDATE mes_task
+            SET status = 1
+            WHERE work_order_id = #{workOrderId}
+              AND seq = 1
+              AND deleted = 0
+            """)
+    void updateStatusForFirstSeq(@Param("workOrderId") Long workOrderId);
+
+    @Update("""
+            UPDATE mes_task
+            SET status = 0
+            WHERE work_order_id = #{workOrderId}
+              AND deleted = 0
+            """)
+    void resetStatusByWorkOrderId(@Param("workOrderId") Long workOrderId);
+
+    @Update("""
+            UPDATE mes_task
+            SET status = 2
+            WHERE work_order_id = #{workOrderId}
+              AND status != 2
+              AND deleted = 0
+            """)
+    void finishAllByWorkOrderId(@Param("workOrderId") Long workOrderId);
 
     default PageResult<TaskDO> selectPage(TaskPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<TaskDO>()

@@ -41,6 +41,22 @@ public class WorkOrderRespVO {
     @ExcelProperty("工单状态：0未开始 1执行中 2已结束 3已取消")
     private Integer status;
 
+    @Schema(description = "状态名称")
+    @ExcelProperty("状态名称")
+    private String statusName;
+
+    @Schema(description = "进度百分比（goodQty/planQty）")
+    @ExcelProperty("进度百分比")
+    private Integer progressPercent;
+
+    @Schema(description = "是否超期未完工")
+    @ExcelProperty("是否超期")
+    private Boolean overdue;
+
+    @Schema(description = "任务数量")
+    @ExcelProperty("任务数量")
+    private Integer taskCount;
+
     @Schema(description = "计划数量", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("计划数量")
     private BigDecimal planQty;

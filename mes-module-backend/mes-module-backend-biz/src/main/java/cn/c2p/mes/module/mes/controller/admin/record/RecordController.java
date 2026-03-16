@@ -1,17 +1,16 @@
 package cn.c2p.mes.module.mes.controller.admin.record;
 
 import org.springframework.web.bind.annotation.*;
-import jakarta.annotation.Resource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.security.access.prepost.PreAuthorize;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Operation;
 
-import jakarta.validation.constraints.*;
-import jakarta.validation.*;
-import jakarta.servlet.http.*;
-import java.util.*;
+import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpServletResponse;
+import java.util.List;
 import java.io.IOException;
 
 import cn.c2p.mes.framework.common.pojo.PageParam;
@@ -35,7 +34,7 @@ import cn.c2p.mes.module.mes.service.record.RecordService;
 @Validated
 public class RecordController {
 
-    @Resource
+    @Autowired
     private RecordService recordService;
 
     @PostMapping("/create")

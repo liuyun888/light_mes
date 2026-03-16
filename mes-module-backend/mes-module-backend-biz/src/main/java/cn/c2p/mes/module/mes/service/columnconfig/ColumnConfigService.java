@@ -14,42 +14,43 @@ import cn.c2p.mes.framework.common.pojo.PageParam;
  */
 public interface ColumnConfigService {
 
+    // ========== 基础 CRUD ==========
+
     /**
      * 创建列配置（用户级别）
-     *
-     * @param createReqVO 创建信息
-     * @return 编号
      */
     Long createColumnConfig(@Valid ColumnConfigSaveReqVO createReqVO);
 
     /**
      * 更新列配置（用户级别）
-     *
-     * @param updateReqVO 更新信息
      */
     void updateColumnConfig(@Valid ColumnConfigSaveReqVO updateReqVO);
 
     /**
      * 删除列配置（用户级别）
-     *
-     * @param id 编号
      */
     void deleteColumnConfig(Long id);
 
     /**
      * 获得列配置（用户级别）
-     *
-     * @param id 编号
-     * @return 列配置（用户级别）
      */
     ColumnConfigDO getColumnConfig(Long id);
 
     /**
      * 获得列配置（用户级别）分页
-     *
-     * @param pageReqVO 分页查询
-     * @return 列配置（用户级别）分页
      */
     PageResult<ColumnConfigDO> getColumnConfigPage(ColumnConfigPageReqVO pageReqVO);
+
+    // ========== 业务接口：按用户+页面保存/获取配置 ==========
+
+    /**
+     * 获取指定用户、指定页面的列配置；若不存在，返回 null（由调用方决定默认配置）
+     */
+    ColumnConfigDO getColumnConfig(Long userId, String pageCode);
+
+    /**
+     * 保存列配置：按 userId + pageCode 存在则更新，不存在则插入
+     */
+    void saveColumnConfig(@Valid ColumnConfigSaveReqVO saveReqVO);
 
 }

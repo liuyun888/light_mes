@@ -8,10 +8,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Operation;
 
-import jakarta.validation.constraints.*;
-import jakarta.validation.*;
-import jakarta.servlet.http.*;
-import java.util.*;
+import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpServletResponse;
+import java.util.List;
 import java.io.IOException;
 
 import cn.c2p.mes.framework.common.pojo.PageParam;
@@ -75,8 +74,8 @@ public class ProductController {
     @Operation(summary = "获得产品定义分页")
     @PreAuthorize("@ss.hasPermission('mes:product:query')")
     public CommonResult<PageResult<ProductRespVO>> getProductPage(@Valid ProductPageReqVO pageReqVO) {
-        PageResult<ProductDO> pageResult = productService.getProductPage(pageReqVO);
-        return success(BeanUtils.toBean(pageResult, ProductRespVO.class));
+        PageResult<ProductRespVO> pageResult = productService.getProductPage(pageReqVO);
+        return success(pageResult);
     }
 
     @GetMapping("/export-excel")
@@ -86,10 +85,9 @@ public class ProductController {
     public void exportProductExcel(@Valid ProductPageReqVO pageReqVO,
               HttpServletResponse response) throws IOException {
         pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
-        List<ProductDO> list = productService.getProductPage(pageReqVO).getList();
+        List<ProductRespVO> list = productService.getProductPage(pageReqVO).getList();
         // 导出 Excel
-        ExcelUtils.write(response, "产品定义.xls", "数据", ProductRespVO.class,
-                        BeanUtils.toBean(list, ProductRespVO.class));
+        ExcelUtils.write(response, "产品定义.xls", "数据", ProductRespVO.class, list);
     }
 
 }

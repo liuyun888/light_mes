@@ -1,7 +1,5 @@
 package cn.c2p.mes.module.mes.dal.mysql.columnconfig;
 
-import java.util.*;
-
 import cn.c2p.mes.framework.common.pojo.PageResult;
 import cn.c2p.mes.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.c2p.mes.framework.mybatis.core.mapper.BaseMapperX;
@@ -24,6 +22,16 @@ public interface ColumnConfigMapper extends BaseMapperX<ColumnConfigDO> {
                 .eqIfPresent(ColumnConfigDO::getConfig, reqVO.getConfig())
                 .betweenIfPresent(ColumnConfigDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(ColumnConfigDO::getId));
+    }
+
+    /**
+     * 根据用户与页面编码获取列配置
+     */
+    default ColumnConfigDO selectByUserAndPage(Long userId, String pageCode) {
+        return selectOne(new LambdaQueryWrapperX<ColumnConfigDO>()
+                .eq(ColumnConfigDO::getUserId, userId)
+                .eq(ColumnConfigDO::getPageCode, pageCode)
+                .last("LIMIT 1"));
     }
 
 }

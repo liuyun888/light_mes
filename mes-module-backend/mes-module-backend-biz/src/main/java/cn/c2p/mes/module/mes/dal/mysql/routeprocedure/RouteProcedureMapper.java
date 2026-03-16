@@ -17,6 +17,12 @@ import cn.c2p.mes.module.mes.controller.admin.routeprocedure.vo.*;
 @Mapper
 public interface RouteProcedureMapper extends BaseMapperX<RouteProcedureDO> {
 
+    default List<RouteProcedureDO> selectListByRouteId(Long routeId) {
+        return selectList(new LambdaQueryWrapperX<RouteProcedureDO>()
+                .eq(RouteProcedureDO::getRouteId, routeId)
+                .orderByAsc(RouteProcedureDO::getSeq));
+    }
+
     default PageResult<RouteProcedureDO> selectPage(RouteProcedurePageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<RouteProcedureDO>()
                 .eqIfPresent(RouteProcedureDO::getRouteId, reqVO.getRouteId())

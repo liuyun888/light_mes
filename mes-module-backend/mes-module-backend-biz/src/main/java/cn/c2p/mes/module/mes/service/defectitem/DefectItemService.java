@@ -1,11 +1,12 @@
 package cn.c2p.mes.module.mes.service.defectitem;
 
-import java.util.*;
-import jakarta.validation.*;
-import cn.c2p.mes.module.mes.controller.admin.defectitem.vo.*;
+import java.util.List;
+
+import jakarta.validation.Valid;
+import cn.c2p.mes.module.mes.controller.admin.defectitem.vo.DefectItemPageReqVO;
+import cn.c2p.mes.module.mes.controller.admin.defectitem.vo.DefectItemSaveReqVO;
 import cn.c2p.mes.module.mes.dal.dataobject.defectitem.DefectItemDO;
 import cn.c2p.mes.framework.common.pojo.PageResult;
-import cn.c2p.mes.framework.common.pojo.PageParam;
 
 /**
  * 不良品项 Service 接口
@@ -51,5 +52,12 @@ public interface DefectItemService {
      * @return 不良品项分页
      */
     PageResult<DefectItemDO> getDefectItemPage(DefectItemPageReqVO pageReqVO);
+
+    /**
+     * 获得全部不良品项列表
+     *
+     * @return 不良品项列表
+     */
+    List<DefectItemDO> getDefectItemList();
 
 }

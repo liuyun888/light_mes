@@ -1,11 +1,11 @@
 package cn.c2p.mes.module.mes.dal.mysql.record;
 
-import java.util.*;
-
 import cn.c2p.mes.framework.common.pojo.PageResult;
 import cn.c2p.mes.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.c2p.mes.framework.mybatis.core.mapper.BaseMapperX;
 import cn.c2p.mes.module.mes.dal.dataobject.record.RecordDO;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Mapper;
 import cn.c2p.mes.module.mes.controller.admin.record.vo.*;
 
@@ -16,6 +16,9 @@ import cn.c2p.mes.module.mes.controller.admin.record.vo.*;
  */
 @Mapper
 public interface RecordMapper extends BaseMapperX<RecordDO> {
+
+    @Select("SELECT COUNT(1) FROM mes_record WHERE work_order_id = #{workOrderId} AND status = 1 AND deleted = 0")
+    Long selectApprovedCountByWorkOrderId(@Param("workOrderId") Long workOrderId);
 
     default PageResult<RecordDO> selectPage(RecordPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<RecordDO>()

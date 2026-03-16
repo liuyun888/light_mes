@@ -3,19 +3,16 @@ package cn.c2p.mes.module.mes.service.columnconfig;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
-import cn.c2p.mes.module.mes.controller.admin.columnconfig.vo.*;
-import cn.c2p.mes.module.mes.dal.dataobject.columnconfig.ColumnConfigDO;
 import cn.c2p.mes.framework.common.pojo.PageResult;
-import cn.c2p.mes.framework.common.pojo.PageParam;
 import cn.c2p.mes.framework.common.util.object.BeanUtils;
 
+import cn.c2p.mes.module.mes.controller.admin.columnconfig.vo.*;
+import cn.c2p.mes.module.mes.dal.dataobject.columnconfig.ColumnConfigDO;
 import cn.c2p.mes.module.mes.dal.mysql.columnconfig.ColumnConfigMapper;
 
 import static cn.c2p.mes.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static cn.c2p.mes.module.backend.enums.ErrorCodeConstants.*;
+import static cn.c2p.mes.module.backend.enums.ErrorCodeConstants.COLUMN_CONFIG_NOT_EXISTS;
 
 /**
  * 列配置（用户级别） Service 实现类
@@ -69,6 +66,23 @@ public class ColumnConfigServiceImpl implements ColumnConfigService {
     @Override
     public PageResult<ColumnConfigDO> getColumnConfigPage(ColumnConfigPageReqVO pageReqVO) {
         return columnConfigMapper.selectPage(pageReqVO);
+    }
+
+    @Override
+    public ColumnConfigDO getColumnConfig(Long userId, String pageCode) {
+        return columnConfigMapper.selectByUserAndPage(userId, pageCode);
+    }
+
+    @Override
+    public void saveColumnConfig(ColumnConfigSaveReqVO saveReqVO) {
+        ColumnConfigDO exist = columnConfigMapper.selectByUserAndPage(saveReqVO.getUserId(), saveReqVO.getPageCode());
+        ColumnConfigDO toSave = BeanUtils.toBean(saveReqVO, ColumnConfigDO.class);
+        if (exist == null) {
+            columnConfigMapper.insert(toSave);
+        } else {
+            toSave.setId(exist.getId());
+            columnConfigMapper.updateById(toSave);
+        }
     }
 
 }

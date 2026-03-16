@@ -1,11 +1,11 @@
 package cn.c2p.mes.module.mes.service.product;
 
-import java.util.*;
-import jakarta.validation.*;
-import cn.c2p.mes.module.mes.controller.admin.product.vo.*;
+import jakarta.validation.Valid;
+import cn.c2p.mes.module.mes.controller.admin.product.vo.ProductPageReqVO;
+import cn.c2p.mes.module.mes.controller.admin.product.vo.ProductRespVO;
+import cn.c2p.mes.module.mes.controller.admin.product.vo.ProductSaveReqVO;
 import cn.c2p.mes.module.mes.dal.dataobject.product.ProductDO;
 import cn.c2p.mes.framework.common.pojo.PageResult;
-import cn.c2p.mes.framework.common.pojo.PageParam;
 
 /**
  * 产品定义 Service 接口
@@ -45,11 +45,11 @@ public interface ProductService {
     ProductDO getProduct(Long id);
 
     /**
-     * 获得产品定义分页
+     * 获得产品定义分页（含单位/工艺路线名称）
      *
      * @param pageReqVO 分页查询
      * @return 产品定义分页
      */
-    PageResult<ProductDO> getProductPage(ProductPageReqVO pageReqVO);
+    PageResult<ProductRespVO> getProductPage(ProductPageReqVO pageReqVO);
 
 }

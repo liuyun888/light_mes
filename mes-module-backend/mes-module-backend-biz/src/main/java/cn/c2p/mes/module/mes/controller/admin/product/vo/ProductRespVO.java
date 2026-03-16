@@ -1,12 +1,11 @@
 package cn.c2p.mes.module.mes.controller.admin.product.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.*;
-import java.util.*;
+import lombok.Data;
 import java.math.BigDecimal;
-import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDateTime;
-import com.alibaba.excel.annotation.*;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
+import com.alibaba.excel.annotation.ExcelProperty;
 
 @Schema(description = "管理后台 - 产品定义 Response VO")
 @Data
@@ -33,9 +32,17 @@ public class ProductRespVO {
     @ExcelProperty("计量单位ID，关联 mes_unit.id")
     private Long unitId;
 
+    @Schema(description = "计量单位名称")
+    @ExcelProperty("计量单位名称")
+    private String unitName;
+
     @Schema(description = "默认工艺路线ID，关联 mes_route.id", example = "3664")
     @ExcelProperty("默认工艺路线ID，关联 mes_route.id")
     private Long defaultRouteId;
+
+    @Schema(description = "默认工艺路线名称")
+    @ExcelProperty("默认工艺路线名称")
+    private String defaultRouteName;
 
     @Schema(description = "当前库存数量（由入库/出库自动维护）", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("当前库存数量（由入库/出库自动维护）")

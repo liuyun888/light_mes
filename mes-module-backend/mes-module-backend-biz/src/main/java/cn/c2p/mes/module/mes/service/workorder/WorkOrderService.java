@@ -30,6 +30,44 @@ public interface WorkOrderService {
     void updateWorkOrder(@Valid WorkOrderSaveReqVO updateReqVO);
 
     /**
+     * 开始工单（未开始 -> 执行中）
+     */
+    void startWorkOrder(Long id);
+
+    /**
+     * 撤回工单（执行中 -> 未开始；已结束 -> 执行中）
+     */
+    void recallWorkOrder(Long id);
+
+    /**
+     * 结束工单（执行中 -> 已结束）
+     */
+    void finishWorkOrder(Long id);
+
+    /**
+     * 取消工单（未开始/执行中 -> 已取消，不可恢复）
+     */
+    void cancelWorkOrder(Long id);
+
+    /**
+     * 复制工单（新编号 + 重置状态与累计数）
+     *
+     * @param id 原工单编号
+     * @return 新工单编号
+     */
+    Long copyWorkOrder(Long id);
+
+    void batchStartWorkOrder(List<Long> ids);
+
+    void batchRecallWorkOrder(List<Long> ids);
+
+    void batchFinishWorkOrder(List<Long> ids);
+
+    void batchCancelWorkOrder(List<Long> ids);
+
+    void batchDeleteWorkOrder(List<Long> ids);
+
+    /**
      * 删除生产工单
      *
      * @param id 编号

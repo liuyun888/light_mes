@@ -1,11 +1,12 @@
 package cn.c2p.mes.module.mes.service.unit;
 
-import java.util.*;
-import jakarta.validation.*;
-import cn.c2p.mes.module.mes.controller.admin.unit.vo.*;
+import java.util.List;
+
+import jakarta.validation.Valid;
+import cn.c2p.mes.module.mes.controller.admin.unit.vo.UnitPageReqVO;
+import cn.c2p.mes.module.mes.controller.admin.unit.vo.UnitSaveReqVO;
 import cn.c2p.mes.module.mes.dal.dataobject.unit.UnitDO;
 import cn.c2p.mes.framework.common.pojo.PageResult;
-import cn.c2p.mes.framework.common.pojo.PageParam;
 
 /**
  * 计量单位 Service 接口
@@ -51,5 +52,12 @@ public interface UnitService {
      * @return 计量单位分页
      */
     PageResult<UnitDO> getUnitPage(UnitPageReqVO pageReqVO);
+
+    /**
+     * 获得全部计量单位列表（下拉使用）
+     *
+     * @return 计量单位列表
+     */
+    List<UnitDO> getUnitList();
 
 }

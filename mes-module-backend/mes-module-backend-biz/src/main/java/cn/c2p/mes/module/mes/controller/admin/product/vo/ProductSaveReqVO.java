@@ -1,10 +1,12 @@
 package cn.c2p.mes.module.mes.controller.admin.product.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.*;
-import java.util.*;
-import jakarta.validation.constraints.*;
+import lombok.Data;
+
 import java.math.BigDecimal;
+import java.util.Map;
+
+import jakarta.validation.constraints.NotEmpty;
 
 @Schema(description = "管理后台 - 产品定义新增/修改 Request VO")
 @Data
@@ -30,15 +32,11 @@ public class ProductSaveReqVO {
     @Schema(description = "默认工艺路线ID，关联 mes_route.id", example = "3664")
     private Long defaultRouteId;
 
-    @Schema(description = "当前库存数量（由入库/出库自动维护）", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotNull(message = "当前库存数量（由入库/出库自动维护）不能为空")
-    private BigDecimal stockQty;
-
     @Schema(description = "库存预警数量，低于该值时报警")
     private BigDecimal stockWarnQty;
 
-    @Schema(description = "自定义字段 JSON Map<String,Object>")
-    private String customFields;
+    @Schema(description = "自定义字段 key-value")
+    private Map<String, Object> customFields;
 
     @Schema(description = "备注", example = "随便")
     private String remark;

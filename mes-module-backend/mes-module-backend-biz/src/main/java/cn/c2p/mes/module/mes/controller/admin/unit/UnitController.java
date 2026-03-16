@@ -8,13 +8,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Operation;
 
-import jakarta.validation.constraints.*;
-import jakarta.validation.*;
-import jakarta.servlet.http.*;
-import java.util.*;
+import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpServletResponse;
+import java.util.List;
 import java.io.IOException;
 
-import cn.c2p.mes.framework.common.pojo.PageParam;
 import cn.c2p.mes.framework.common.pojo.PageResult;
 import cn.c2p.mes.framework.common.pojo.CommonResult;
 import cn.c2p.mes.framework.common.util.object.BeanUtils;
@@ -79,13 +77,21 @@ public class UnitController {
         return success(BeanUtils.toBean(pageResult, UnitRespVO.class));
     }
 
+    @GetMapping("/list-all-simple")
+    @Operation(summary = "获得全部计量单位列表（下拉）")
+    @PreAuthorize("@ss.hasPermission('mes:unit:query')")
+    public CommonResult<List<UnitRespVO>> getUnitList() {
+        List<UnitDO> list = unitService.getUnitList();
+        return success(BeanUtils.toBean(list, UnitRespVO.class));
+    }
+
     @GetMapping("/export-excel")
     @Operation(summary = "导出计量单位 Excel")
     @PreAuthorize("@ss.hasPermission('mes:unit:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportUnitExcel(@Valid UnitPageReqVO pageReqVO,
               HttpServletResponse response) throws IOException {
-        pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
+        pageReqVO.setPageSize(cn.c2p.mes.framework.common.pojo.PageParam.PAGE_SIZE_NONE);
         List<UnitDO> list = unitService.getUnitPage(pageReqVO).getList();
         // 导出 Excel
         ExcelUtils.write(response, "计量单位.xls", "数据", UnitRespVO.class,
