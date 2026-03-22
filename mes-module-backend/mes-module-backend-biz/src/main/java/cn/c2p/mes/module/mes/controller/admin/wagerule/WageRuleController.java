@@ -79,6 +79,37 @@ public class WageRuleController {
         return success(BeanUtils.toBean(pageResult, WageRuleRespVO.class));
     }
 
+    @GetMapping("/active")
+    @Operation(summary = "当前执行中的匹配规则")
+    @PreAuthorize("@ss.hasPermission('mes:wage-rule:query')")
+    public CommonResult<WageRuleRespVO> getActiveRule() {
+        WageRuleDO rule = wageRuleService.getActiveRule();
+        return success(rule == null ? null : BeanUtils.toBean(rule, WageRuleRespVO.class));
+    }
+
+    @GetMapping("/draft")
+    @Operation(summary = "当前草稿规则（可编辑）")
+    @PreAuthorize("@ss.hasPermission('mes:wage-rule:query')")
+    public CommonResult<WageRuleRespVO> getDraftRule() {
+        WageRuleDO rule = wageRuleService.getDraftRule();
+        return success(rule == null ? null : BeanUtils.toBean(rule, WageRuleRespVO.class));
+    }
+
+    @PostMapping("/draft/save")
+    @Operation(summary = "保存草稿（无草稿则创建，有则更新）")
+    @PreAuthorize("@ss.hasPermission('mes:wage-rule:update')")
+    public CommonResult<Long> saveDraftRule(@Valid @RequestBody WageRuleSaveReqVO reqVO) {
+        return success(wageRuleService.createOrUpdateDraftRule(reqVO));
+    }
+
+    @PutMapping("/activate")
+    @Operation(summary = "草稿生效为执行中（维度变更会清空工价配置）")
+    @PreAuthorize("@ss.hasPermission('mes:wage-rule:update')")
+    public CommonResult<Boolean> activateRule(@RequestParam("id") Long id) {
+        wageRuleService.activateRule(id);
+        return success(true);
+    }
+
     @GetMapping("/export-excel")
     @Operation(summary = "导出绩效工资匹配规则 Excel")
     @PreAuthorize("@ss.hasPermission('mes:wage-rule:export')")

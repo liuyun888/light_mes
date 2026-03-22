@@ -71,6 +71,30 @@ public class OutboundOrderController {
         return success(BeanUtils.toBean(outboundOrder, OutboundOrderRespVO.class));
     }
 
+    @GetMapping("/get-detail")
+    @Operation(summary = "获得出库单详情（含明细）")
+    @Parameter(name = "id", description = "编号", required = true)
+    @PreAuthorize("@ss.hasPermission('mes:outbound-order:query')")
+    public CommonResult<OutboundOrderDetailRespVO> getOutboundOrderDetail(@RequestParam("id") Long id) {
+        return success(outboundOrderService.getOutboundOrderDetail(id));
+    }
+
+    @PostMapping("/approve")
+    @Operation(summary = "审核通过出库单（扣减库存）")
+    @PreAuthorize("@ss.hasPermission('mes:outbound-order:update')")
+    public CommonResult<Boolean> approveOutboundOrder(@Valid @RequestBody OutboundOrderApproveReqVO reqVO) {
+        outboundOrderService.approveOutboundOrder(reqVO.getId(), reqVO.getApproveRemark());
+        return success(true);
+    }
+
+    @PostMapping("/reject")
+    @Operation(summary = "驳回出库单")
+    @PreAuthorize("@ss.hasPermission('mes:outbound-order:update')")
+    public CommonResult<Boolean> rejectOutboundOrder(@Valid @RequestBody OutboundOrderRejectReqVO reqVO) {
+        outboundOrderService.rejectOutboundOrder(reqVO.getId(), reqVO.getApproveRemark());
+        return success(true);
+    }
+
     @GetMapping("/page")
     @Operation(summary = "获得出库单分页")
     @PreAuthorize("@ss.hasPermission('mes:outbound-order:query')")

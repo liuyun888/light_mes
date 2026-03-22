@@ -1,8 +1,11 @@
 package cn.c2p.mes.module.mes.service.workorder;
 
 import java.util.*;
-import jakarta.validation.*;
+
 import cn.c2p.mes.module.mes.controller.admin.workorder.vo.*;
+import cn.c2p.mes.module.mes.controller.app.workorder.vo.AppWorkOrderListItemVO;
+import cn.c2p.mes.module.mes.controller.app.workorder.vo.AppWorkOrderScanRespVO;
+import jakarta.validation.*;
 import cn.c2p.mes.module.mes.dal.dataobject.workorder.WorkOrderDO;
 import cn.c2p.mes.framework.common.pojo.PageResult;
 import cn.c2p.mes.framework.common.pojo.PageParam;
@@ -89,5 +92,15 @@ public interface WorkOrderService {
      * @return 生产工单分页
      */
     PageResult<WorkOrderDO> getWorkOrderPage(WorkOrderPageReqVO pageReqVO);
+
+    /**
+     * 小程序：扫码查看执行中工单（仅返回有报工权限的工序）
+     */
+    AppWorkOrderScanRespVO scanWorkOrderForApp(String qrContent, Long loginUserId);
+
+    /**
+     * 小程序：我的工单（默认仅执行中；可传 status 覆盖）
+     */
+    List<AppWorkOrderListItemVO> listMyWorkOrdersForApp(Long loginUserId, Integer status);
 
 }

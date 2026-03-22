@@ -17,6 +17,29 @@ import cn.c2p.mes.module.mes.controller.admin.wageconfig.vo.*;
 @Mapper
 public interface WageConfigMapper extends BaseMapperX<WageConfigDO> {
 
+    default long selectCountByDimensions(Long productId, Long procedureId, Long userId, Long excludeId) {
+        LambdaQueryWrapperX<WageConfigDO> w = new LambdaQueryWrapperX<>();
+        if (productId == null) {
+            w.isNull(WageConfigDO::getProductId);
+        } else {
+            w.eq(WageConfigDO::getProductId, productId);
+        }
+        if (procedureId == null) {
+            w.isNull(WageConfigDO::getProcedureId);
+        } else {
+            w.eq(WageConfigDO::getProcedureId, procedureId);
+        }
+        if (userId == null) {
+            w.isNull(WageConfigDO::getUserId);
+        } else {
+            w.eq(WageConfigDO::getUserId, userId);
+        }
+        if (excludeId != null) {
+            w.ne(WageConfigDO::getId, excludeId);
+        }
+        return selectCount(w);
+    }
+
     default PageResult<WageConfigDO> selectPage(WageConfigPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<WageConfigDO>()
                 .eqIfPresent(WageConfigDO::getProductId, reqVO.getProductId())

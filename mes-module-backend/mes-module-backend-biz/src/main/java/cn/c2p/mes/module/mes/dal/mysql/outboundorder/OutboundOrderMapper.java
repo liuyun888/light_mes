@@ -17,6 +17,10 @@ import cn.c2p.mes.module.mes.controller.admin.outboundorder.vo.*;
 @Mapper
 public interface OutboundOrderMapper extends BaseMapperX<OutboundOrderDO> {
 
+    default OutboundOrderDO selectByOutboundNo(String outboundNo) {
+        return selectOne(OutboundOrderDO::getOutboundNo, outboundNo);
+    }
+
     default PageResult<OutboundOrderDO> selectPage(OutboundOrderPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<OutboundOrderDO>()
                 .eqIfPresent(OutboundOrderDO::getOutboundNo, reqVO.getOutboundNo())

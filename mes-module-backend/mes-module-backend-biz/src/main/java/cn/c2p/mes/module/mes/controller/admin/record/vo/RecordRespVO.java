@@ -113,4 +113,24 @@ public class RecordRespVO {
     @ExcelProperty("创建时间（提交时间）")
     private LocalDateTime createTime;
 
+    @Schema(description = "工单编号")
+    @ExcelProperty("工单编号")
+    private String workOrderNo;
+
+    @Schema(description = "产品名称")
+    @ExcelProperty("产品名称")
+    private String productName;
+
+    @Schema(description = "工时展示，如 2小时30分")
+    @ExcelProperty("工时")
+    private String workHoursDisplay;
+
+    @Schema(description = "计价方式名称")
+    @ExcelProperty("计价方式")
+    private String pricingTypeName;
+
+    @Schema(description = "审批状态名称")
+    @ExcelProperty("审批状态")
+    private String statusName;
+
 }

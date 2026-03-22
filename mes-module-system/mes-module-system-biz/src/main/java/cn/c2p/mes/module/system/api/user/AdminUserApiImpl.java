@@ -2,12 +2,14 @@ package cn.c2p.mes.module.system.api.user;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.c2p.mes.framework.common.util.object.BeanUtils;
 import cn.c2p.mes.framework.datapermission.core.annotation.DataPermission;
 import cn.c2p.mes.module.system.api.user.dto.AdminUserRespDTO;
 import cn.c2p.mes.module.system.dal.dataobject.dept.DeptDO;
 import cn.c2p.mes.module.system.dal.dataobject.user.AdminUserDO;
 import cn.c2p.mes.module.system.service.dept.DeptService;
+import cn.c2p.mes.module.system.controller.admin.user.vo.profile.UserProfileUpdatePasswordReqVO;
 import cn.c2p.mes.module.system.service.user.AdminUserService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -33,6 +35,16 @@ public class AdminUserApiImpl implements AdminUserApi {
     public AdminUserRespDTO getUser(Long id) {
         AdminUserDO user = userService.getUser(id);
         return BeanUtils.toBean(user, AdminUserRespDTO.class);
+    }
+
+    @Override
+    @DataPermission(enable = false)
+    public AdminUserRespDTO getUserByUsername(String username) {
+        if (StrUtil.isBlank(username)) {
+            return null;
+        }
+        AdminUserDO user = userService.getUserByUsername(username.trim());
+        return user != null ? BeanUtils.toBean(user, AdminUserRespDTO.class) : null;
     }
 
     @Override
@@ -77,6 +89,14 @@ public class AdminUserApiImpl implements AdminUserApi {
     @Override
     public void validateUserList(Collection<Long> ids) {
         userService.validateUserList(ids);
+    }
+
+    @Override
+    public void updateUserPasswordWithOld(Long userId, String oldPassword, String newPassword) {
+        UserProfileUpdatePasswordReqVO vo = new UserProfileUpdatePasswordReqVO();
+        vo.setOldPassword(oldPassword);
+        vo.setNewPassword(newPassword);
+        userService.updateUserPassword(userId, vo);
     }
 
 }

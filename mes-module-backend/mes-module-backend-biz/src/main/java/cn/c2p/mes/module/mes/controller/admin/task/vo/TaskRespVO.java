@@ -73,4 +73,27 @@ public class TaskRespVO {
     @ExcelProperty("创建时间")
     private LocalDateTime createTime;
 
+    @Schema(description = "工单编号")
+    @ExcelProperty("工单编号")
+    private String workOrderNo;
+
+    @Schema(description = "产品名称（工单快照）")
+    @ExcelProperty("产品名称")
+    private String productName;
+
+    @Schema(description = "被指派人姓名，逗号分隔")
+    @ExcelProperty("被指派人")
+    private String assigneeNames;
+
+    @Schema(description = "任务状态名称")
+    @ExcelProperty("状态名称")
+    private String statusName;
+
+    @Schema(description = "进度百分比（良品/计划*100，保留两位）")
+    @ExcelProperty("进度%")
+    private BigDecimal progressPercent;
+
+    @Schema(description = "工单状态：0未开始 1执行中 2已结束 3已取消（小程序等场景）")
+    private Integer orderStatus;
+
 }

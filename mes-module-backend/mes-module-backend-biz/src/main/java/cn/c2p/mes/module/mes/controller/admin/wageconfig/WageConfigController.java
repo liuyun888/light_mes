@@ -23,7 +23,8 @@ import static cn.c2p.mes.framework.common.pojo.CommonResult.success;
 import cn.c2p.mes.framework.excel.core.util.ExcelUtils;
 
 import cn.c2p.mes.framework.apilog.core.annotation.ApiAccessLog;
-import static cn.c2p.mes.framework.apilog.core.enums.OperateTypeEnum.*;
+import static cn.c2p.mes.framework.apilog.core.enums.OperateTypeEnum.DELETE;
+import static cn.c2p.mes.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 
 import cn.c2p.mes.module.mes.controller.admin.wageconfig.vo.*;
 import cn.c2p.mes.module.mes.dal.dataobject.wageconfig.WageConfigDO;
@@ -77,6 +78,22 @@ public class WageConfigController {
     public CommonResult<PageResult<WageConfigRespVO>> getWageConfigPage(@Valid WageConfigPageReqVO pageReqVO) {
         PageResult<WageConfigDO> pageResult = wageConfigService.getWageConfigPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, WageConfigRespVO.class));
+    }
+
+    @DeleteMapping("/delete-all")
+    @Operation(summary = "清空全部工价配置（逻辑删除，与规则维度变更联动）")
+    @PreAuthorize("@ss.hasPermission('mes:wage-config:delete')")
+    @ApiAccessLog(operateType = DELETE)
+    public CommonResult<Boolean> deleteAllWageConfig() {
+        wageConfigService.deleteAllWageConfig();
+        return success(true);
+    }
+
+    @PostMapping("/batch-import")
+    @Operation(summary = "批量导入工价（逐条创建，失败行带原因）")
+    @PreAuthorize("@ss.hasPermission('mes:wage-config:create')")
+    public CommonResult<WageConfigBatchImportResultVO> batchImport(@Valid @RequestBody List<WageConfigSaveReqVO> rows) {
+        return success(wageConfigService.batchImportWageConfig(rows));
     }
 
     @GetMapping("/export-excel")

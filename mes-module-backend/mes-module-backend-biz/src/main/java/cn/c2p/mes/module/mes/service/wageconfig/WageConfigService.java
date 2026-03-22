@@ -2,6 +2,7 @@ package cn.c2p.mes.module.mes.service.wageconfig;
 
 import java.util.*;
 import jakarta.validation.*;
+import cn.c2p.mes.module.mes.controller.admin.wageconfig.vo.WageConfigBatchImportResultVO;
 import cn.c2p.mes.module.mes.controller.admin.wageconfig.vo.*;
 import cn.c2p.mes.module.mes.dal.dataobject.wageconfig.WageConfigDO;
 import cn.c2p.mes.framework.common.pojo.PageResult;
@@ -51,5 +52,15 @@ public interface WageConfigService {
      * @return 绩效工资配置（工价明细）分页
      */
     PageResult<WageConfigDO> getWageConfigPage(WageConfigPageReqVO pageReqVO);
+
+    /**
+     * 清空当前租户全部工价配置（逻辑删除，与规则维度变更联动）
+     */
+    void deleteAllWageConfig();
+
+    /**
+     * 批量导入：逐条调用创建逻辑，失败行记入结果（不覆盖已存在组合）
+     */
+    WageConfigBatchImportResultVO batchImportWageConfig(@Valid List<WageConfigSaveReqVO> rows);
 
 }

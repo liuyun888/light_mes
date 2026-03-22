@@ -45,6 +45,21 @@ public interface InboundOrderService {
     InboundOrderDO getInboundOrder(Long id);
 
     /**
+     * 入库单详情（含明细）
+     */
+    InboundOrderDetailRespVO getInboundOrderDetail(Long id);
+
+    /**
+     * 审核通过（增加库存并记流水）
+     */
+    void approveInboundOrder(Long id, String approveRemark);
+
+    /**
+     * 驳回（不改库存）
+     */
+    void rejectInboundOrder(Long id, String approveRemark);
+
+    /**
      * 获得入库单分页
      *
      * @param pageReqVO 分页查询

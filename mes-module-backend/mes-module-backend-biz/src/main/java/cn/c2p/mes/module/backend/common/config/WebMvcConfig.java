@@ -1,6 +1,7 @@
 package cn.c2p.mes.module.backend.common.config;
 
 import cn.c2p.mes.module.backend.common.interceptor.ApiSecurityInterceptor;
+import cn.c2p.mes.module.backend.common.interceptor.MesAppVirtualUserInterceptor;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -14,6 +15,8 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     @Resource
     private ApiSecurityInterceptor apiSecurityInterceptor;
+    @Resource
+    private MesAppVirtualUserInterceptor mesAppVirtualUserInterceptor;
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
@@ -29,6 +32,10 @@ public class WebMvcConfig implements WebMvcConfigurer {
         // registry.addInterceptor(apiSecurityInterceptor)
         //         .addPathPatterns("/api/v1/other-external-api/**")
         //         .order(2);
+
+        registry.addInterceptor(mesAppVirtualUserInterceptor)
+                .addPathPatterns("/app-api/mes/**")
+                .order(5);
 
         // 注意：不要拦截以下路径
         // - /open/** (公开的API密钥申请接口)

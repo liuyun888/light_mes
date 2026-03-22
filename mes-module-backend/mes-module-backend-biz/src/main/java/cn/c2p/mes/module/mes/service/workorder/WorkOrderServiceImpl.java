@@ -6,14 +6,18 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.*;
 import cn.c2p.mes.module.mes.controller.admin.workorder.vo.*;
+import cn.c2p.mes.module.mes.controller.app.workorder.vo.AppWorkOrderListItemVO;
+import cn.c2p.mes.module.mes.controller.app.workorder.vo.AppWorkOrderScanRespVO;
+import cn.c2p.mes.module.mes.controller.app.workorder.vo.AppWorkOrderScanTaskVO;
 import cn.c2p.mes.module.mes.controller.admin.operationlog.vo.OperationLogSaveReqVO;
+import cn.c2p.mes.module.mes.dal.dataobject.procedure.ProcedureDO;
 import cn.c2p.mes.module.mes.dal.dataobject.workorder.WorkOrderDO;
 import cn.c2p.mes.module.mes.dal.dataobject.task.TaskDO;
 import cn.c2p.mes.module.mes.dal.dataobject.product.ProductDO;
-import cn.c2p.mes.module.mes.dal.dataobject.procedure.ProcedureDO;
 import cn.c2p.mes.module.mes.dal.dataobject.routeprocedure.RouteProcedureDO;
 import cn.c2p.mes.framework.common.pojo.PageResult;
 import cn.c2p.mes.framework.common.util.object.BeanUtils;
@@ -29,7 +33,13 @@ import cn.c2p.mes.module.mes.dal.mysql.record.RecordMapper;
 import cn.c2p.mes.module.mes.dal.mysql.workorder.WorkOrderMapper;
 import cn.c2p.mes.module.mes.service.operationlog.OperationLogService;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONUtil;
+
+import static cn.c2p.mes.framework.common.exception.enums.GlobalErrorCodeConstants.FORBIDDEN;
 import static cn.c2p.mes.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.c2p.mes.framework.common.exception.util.ServiceExceptionUtil.invalidParamException;
 import static cn.c2p.mes.module.backend.enums.ErrorCodeConstants.*;
 
 /**
@@ -470,6 +480,132 @@ public class WorkOrderServiceImpl implements WorkOrderService {
         reqVO.setOpTime(LocalDateTime.now());
         reqVO.setOpContent(opContent);
         operationLogService.createOperationLog(reqVO);
+    }
+
+    @Override
+    public AppWorkOrderScanRespVO scanWorkOrderForApp(String qrContent, Long loginUserId) {
+        if (loginUserId == null) {
+            throw exception(FORBIDDEN);
+        }
+        Long woId;
+        try {
+            woId = Long.parseLong(StrUtil.trimToEmpty(qrContent));
+        } catch (NumberFormatException e) {
+            throw invalidParamException("无效的工单二维码");
+        }
+        WorkOrderDO wo = validateWorkOrderExists(woId);
+        if (!Objects.equals(wo.getStatus(), 1)) {
+            if (Objects.equals(wo.getStatus(), 0)) {
+                throw exception(WORK_ORDER_NOT_STARTED_FOR_APP);
+            }
+            if (Objects.equals(wo.getStatus(), 2)) {
+                throw exception(WORK_ORDER_ENDED_FOR_APP);
+            }
+            if (Objects.equals(wo.getStatus(), 3)) {
+                throw exception(WORK_ORDER_CANCELLED_FOR_APP);
+            }
+            throw exception(WORK_ORDER_STATUS_ERROR);
+        }
+        ProductDO product = productMapper.selectById(wo.getProductId());
+        AppWorkOrderScanRespVO vo = new AppWorkOrderScanRespVO();
+        vo.setWorkOrderId(wo.getId());
+        vo.setOrderNo(wo.getOrderNo());
+        vo.setProductName(wo.getProductName());
+        vo.setProductSpec(product != null ? product.getSpec() : null);
+        vo.setPlanQty(wo.getPlanQty());
+        vo.setGoodQty(wo.getGoodQty());
+        vo.setDefectQty(wo.getDefectQty());
+        vo.setProgressPercent(workOrderProgressPercent(wo));
+        List<TaskDO> tasks = taskMapper.selectListByWorkOrderId(woId);
+        List<AppWorkOrderScanTaskVO> taskVos = new ArrayList<>();
+        for (TaskDO t : tasks) {
+            ProcedureDO p = procedureMapper.selectById(t.getProcedureId());
+            if (p == null || !isUserAllowedOnProcedure(p, loginUserId)) {
+                continue;
+            }
+            AppWorkOrderScanTaskVO tv = new AppWorkOrderScanTaskVO();
+            tv.setTaskId(t.getId());
+            tv.setSeq(t.getSeq());
+            tv.setProcedureName(t.getProcedureName());
+            tv.setPlanQty(t.getPlanQty());
+            tv.setGoodQty(t.getGoodQty());
+            tv.setDefectQty(t.getDefectQty());
+            tv.setStatus(t.getStatus());
+            tv.setPricingType(t.getPricingType());
+            tv.setIsAssignedToMe(assigneeContains(t.getAssigneeIds(), loginUserId));
+            taskVos.add(tv);
+        }
+        vo.setTasks(taskVos);
+        return vo;
+    }
+
+    @Override
+    public List<AppWorkOrderListItemVO> listMyWorkOrdersForApp(Long loginUserId, Integer status) {
+        if (loginUserId == null) {
+            throw exception(FORBIDDEN);
+        }
+        Integer st = status != null ? status : 1;
+        List<WorkOrderDO> list = workOrderMapper.selectMyRelatedWorkOrders(loginUserId, st);
+        return list.stream().map(this::toAppWorkOrderListItem).toList();
+    }
+
+    private AppWorkOrderListItemVO toAppWorkOrderListItem(WorkOrderDO o) {
+        AppWorkOrderListItemVO v = new AppWorkOrderListItemVO();
+        v.setId(o.getId());
+        v.setOrderNo(o.getOrderNo());
+        v.setProductName(o.getProductName());
+        v.setStatus(o.getStatus());
+        v.setPlanQty(o.getPlanQty());
+        v.setGoodQty(o.getGoodQty());
+        v.setProgressPercent(workOrderProgressPercent(o));
+        return v;
+    }
+
+    private static BigDecimal workOrderProgressPercent(WorkOrderDO o) {
+        BigDecimal plan = o.getPlanQty() == null ? BigDecimal.ZERO : o.getPlanQty();
+        BigDecimal good = o.getGoodQty() == null ? BigDecimal.ZERO : o.getGoodQty();
+        if (plan.compareTo(BigDecimal.ZERO) <= 0) {
+            return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        }
+        BigDecimal p = good.multiply(BigDecimal.valueOf(100)).divide(plan, 2, RoundingMode.HALF_UP);
+        if (p.compareTo(BigDecimal.valueOf(100)) > 0) {
+            return BigDecimal.valueOf(100).setScale(2, RoundingMode.HALF_UP);
+        }
+        return p;
+    }
+
+    private static List<Long> parseAssigneeIds(String json) {
+        if (StrUtil.isBlank(json)) {
+            return Collections.emptyList();
+        }
+        try {
+            return JSONUtil.parseArray(json).toList(Long.class);
+        } catch (Exception ignored) {
+            return Collections.emptyList();
+        }
+    }
+
+    private static boolean assigneeContains(String assigneeIdsJson, Long userId) {
+        return userId != null && parseAssigneeIds(assigneeIdsJson).contains(userId);
+    }
+
+    private static boolean isUserAllowedOnProcedure(ProcedureDO procedure, Long userId) {
+        if (procedure == null || userId == null) {
+            return false;
+        }
+        String raw = procedure.getAllowedUsers();
+        if (StrUtil.isBlank(raw)) {
+            return true;
+        }
+        try {
+            List<Long> allowed = JSONUtil.parseArray(raw).toList(Long.class);
+            if (CollUtil.isEmpty(allowed)) {
+                return true;
+            }
+            return allowed.contains(userId);
+        } catch (Exception e) {
+            return true;
+        }
     }
 
 }

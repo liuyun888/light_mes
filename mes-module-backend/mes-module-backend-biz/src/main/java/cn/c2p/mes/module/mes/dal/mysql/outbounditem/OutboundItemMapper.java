@@ -17,6 +17,14 @@ import cn.c2p.mes.module.mes.controller.admin.outbounditem.vo.*;
 @Mapper
 public interface OutboundItemMapper extends BaseMapperX<OutboundItemDO> {
 
+    default java.util.List<OutboundItemDO> selectListByOutboundOrderId(Long outboundOrderId) {
+        return selectList(OutboundItemDO::getOutboundOrderId, outboundOrderId);
+    }
+
+    default void deleteByOutboundOrderId(Long outboundOrderId) {
+        delete(new LambdaQueryWrapperX<OutboundItemDO>().eq(OutboundItemDO::getOutboundOrderId, outboundOrderId));
+    }
+
     default PageResult<OutboundItemDO> selectPage(OutboundItemPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<OutboundItemDO>()
                 .eqIfPresent(OutboundItemDO::getOutboundOrderId, reqVO.getOutboundOrderId())

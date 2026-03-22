@@ -1,55 +1,51 @@
 package cn.c2p.mes.module.mes.service.record;
 
-import java.util.*;
-import jakarta.validation.*;
-import cn.c2p.mes.module.mes.controller.admin.record.vo.*;
-import cn.c2p.mes.module.mes.dal.dataobject.record.RecordDO;
 import cn.c2p.mes.framework.common.pojo.PageResult;
-import cn.c2p.mes.framework.common.pojo.PageParam;
+import cn.c2p.mes.module.mes.controller.admin.record.vo.*;
+import cn.c2p.mes.module.mes.controller.app.record.vo.AppRecordCreateRespVO;
+import jakarta.validation.Valid;
+
+import java.math.BigDecimal;
+import java.util.List;
 
 /**
- * 报工记录 Service 接口
- *
- * @author QQ
+ * 报工记录 Service
  */
 public interface RecordService {
 
-    /**
-     * 创建报工记录
-     *
-     * @param createReqVO 创建信息
-     * @return 编号
-     */
     Long createRecord(@Valid RecordSaveReqVO createReqVO);
 
-    /**
-     * 更新报工记录
-     *
-     * @param updateReqVO 更新信息
-     */
     void updateRecord(@Valid RecordSaveReqVO updateReqVO);
 
-    /**
-     * 删除报工记录
-     *
-     * @param id 编号
-     */
     void deleteRecord(Long id);
 
-    /**
-     * 获得报工记录
-     *
-     * @param id 编号
-     * @return 报工记录
-     */
-    RecordDO getRecord(Long id);
+    void approveRecord(Long id, String remark);
+
+    void rejectRecord(Long id, String remark);
+
+    void cancelApproveRecord(Long id);
+
+    RecordBatchApproveResultVO batchApproveRecord(List<Long> ids);
+
+    BigDecimal calculateWagePreview(@Valid RecordSaveReqVO previewReqVO);
+
+    PageResult<RecordRespVO> getRecordPage(RecordPageReqVO pageReqVO);
+
+    RecordDetailRespVO getRecordDetail(Long id);
+
+    List<RecordRespVO> exportRecord(RecordPageReqVO pageReqVO);
+
+    RecordImportResultVO batchImportRecord(@Valid List<RecordImportRowVO> rows);
 
     /**
-     * 获得报工记录分页
-     *
-     * @param pageReqVO 分页查询
-     * @return 报工记录分页
+     * 小程序创建：跳过 PC 端登录人对工序的编辑权限模型，仍校验工单/任务/报工人权限
      */
-    PageResult<RecordDO> getRecordPage(RecordPageReqVO pageReqVO);
+    AppRecordCreateRespVO createRecordForApp(@Valid RecordSaveReqVO createReqVO, Long loginUserId);
 
+    /**
+     * 小程序修改自己的待审批报工
+     */
+    void updateRecordForApp(@Valid RecordSaveReqVO updateReqVO, Long loginUserId);
+
+    PageResult<RecordRespVO> getMyRecordPage(RecordPageReqVO pageReqVO, Long loginUserId);
 }

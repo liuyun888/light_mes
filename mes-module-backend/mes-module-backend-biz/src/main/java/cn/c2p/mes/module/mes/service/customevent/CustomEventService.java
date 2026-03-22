@@ -52,4 +52,16 @@ public interface CustomEventService {
      */
     PageResult<CustomEventDO> getCustomEventPage(CustomEventPageReqVO pageReqVO);
 
+    /**
+     * 触发自动化规则（报工创建/审批通过后等场景调用）
+     *
+     * @param triggerForm task / record
+     * @param bizId       业务主键（任务ID或报工ID）
+     * @param context     条件求值上下文（字段名与规则中的 field 对齐）
+     */
+    void triggerEvents(String triggerForm, Long bizId, java.util.Map<String, Object> context);
+
+    /** 启用中的规则列表（引擎用） */
+    java.util.List<CustomEventDO> listActiveByTriggerForm(String triggerForm);
+
 }

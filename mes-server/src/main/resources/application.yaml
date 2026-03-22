@@ -184,6 +184,14 @@ mes:
     email: xingyu4j@vip.qq.com
     license: MIT
     license-url: https://gitee.com/zhijiantianya/ruoyi-vue-pro/blob/master/LICENSE
+  notify:
+    # 任务分配时给「新指派人」发站内信；填写 system_notify_template.code；留空则不发
+    # 模板参数键：workOrderNo、productName、procedureName、taskId（需在站内信模板内容中引用同名占位符）
+    task-assign-template-code: ""
+  device:
+    collect:
+      enabled: false # 生产环境按需 true
+      fixed-delay-ms: 5000 # 与设备 read_interval 协调，避免过频
   codegen:
     base-package: ${mes.info.base-package}
     db-schemas: ${spring.datasource.dynamic.datasource.master.name}
@@ -276,6 +284,8 @@ rsa:
   private-key-path: /Users/liuyunkai/Documents/workspace/轻MES/light-mes/mes-server/src/main/resources/keys/private_key.pem
   public-key-path: /Users/liuyunkai/Documents/workspace/轻MES/light-mes/mes-server/src/main/resources/keys/public_key.pem
   frontend-public-key-path: /Users/liuyunkai/Documents/workspace/轻MES/light-mes/mes-server/src/main/resources/keys/frontend_public_key.pem
+
+# 设备 PLC 采集（见上文 mes.device.collect）
 
 # 公共配置
 upload:

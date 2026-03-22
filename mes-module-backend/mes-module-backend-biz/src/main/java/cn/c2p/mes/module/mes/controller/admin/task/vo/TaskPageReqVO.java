@@ -59,4 +59,22 @@ public class TaskPageReqVO extends PageParam {
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] createTime;
 
+    @Schema(description = "工单编号（模糊）")
+    private String workOrderNo;
+
+    @Schema(description = "产品名称（模糊，取工单快照）")
+    private String productName;
+
+    @Schema(description = "产品规格（模糊，关联 mes_product.spec）")
+    private String productSpec;
+
+    @Schema(description = "被指派人用户ID（JSON assignee_ids 包含该用户）")
+    private Long assigneeId;
+
+    @Schema(description = "排序字段：workOrderId/seq/status/planStart/createTime/id")
+    private String orderField;
+
+    @Schema(description = "排序方式：asc / desc，默认 desc（除默认排序外）")
+    private String orderType;
+
 }

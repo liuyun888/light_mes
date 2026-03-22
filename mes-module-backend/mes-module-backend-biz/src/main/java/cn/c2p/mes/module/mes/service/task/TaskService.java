@@ -3,9 +3,10 @@ package cn.c2p.mes.module.mes.service.task;
 import java.util.*;
 import jakarta.validation.*;
 import cn.c2p.mes.module.mes.controller.admin.task.vo.*;
+import cn.c2p.mes.module.mes.controller.app.task.vo.AppMyTaskPageReqVO;
+import cn.c2p.mes.module.mes.controller.app.task.vo.AppTaskDetailRespVO;
 import cn.c2p.mes.module.mes.dal.dataobject.task.TaskDO;
 import cn.c2p.mes.framework.common.pojo.PageResult;
-import cn.c2p.mes.framework.common.pojo.PageParam;
 
 /**
  * 工序任务（工单下每道工序对应一条记录） Service 接口
@@ -14,42 +15,42 @@ import cn.c2p.mes.framework.common.pojo.PageParam;
  */
 public interface TaskService {
 
-    /**
-     * 创建工序任务（工单下每道工序对应一条记录）
-     *
-     * @param createReqVO 创建信息
-     * @return 编号
-     */
     Long createTask(@Valid TaskSaveReqVO createReqVO);
 
-    /**
-     * 更新工序任务（工单下每道工序对应一条记录）
-     *
-     * @param updateReqVO 更新信息
-     */
     void updateTask(@Valid TaskSaveReqVO updateReqVO);
 
     /**
-     * 删除工序任务（工单下每道工序对应一条记录）
-     *
-     * @param id 编号
+     * 编辑任务（配比/计划数/计划时间）
      */
+    void updateTask(@Valid TaskUpdateReqVO updateReqVO);
+
     void deleteTask(Long id);
 
-    /**
-     * 获得工序任务（工单下每道工序对应一条记录）
-     *
-     * @param id 编号
-     * @return 工序任务（工单下每道工序对应一条记录）
-     */
     TaskDO getTask(Long id);
 
+    PageResult<TaskRespVO> getTaskPage(TaskPageReqVO pageReqVO);
+
+    TaskDetailRespVO getTaskDetail(Long id);
+
     /**
-     * 获得工序任务（工单下每道工序对应一条记录）分页
-     *
-     * @param pageReqVO 分页查询
-     * @return 工序任务（工单下每道工序对应一条记录）分页
+     * 小程序端：校验当前用户为被指派人后返回详情
      */
-    PageResult<TaskDO> getTaskPage(TaskPageReqVO pageReqVO);
+    TaskDetailRespVO getAppTaskDetail(Long id, Long loginUserId);
+
+    void assignTask(@Valid TaskAssignReqVO reqVO);
+
+    List<TaskRespVO> getMyTasks(Long userId, Integer status);
+
+    List<TaskRespVO> getTasksByWorkOrder(Long workOrderId);
+
+    /**
+     * 小程序：我的任务分页
+     */
+    PageResult<TaskRespVO> getMyTaskPage(AppMyTaskPageReqVO reqVO, Long loginUserId);
+
+    /**
+     * 小程序：任务详情（含不良项、采集字段、指导书、最近报工）
+     */
+    AppTaskDetailRespVO getAppTaskDetailFull(Long id, Long loginUserId);
 
 }

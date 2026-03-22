@@ -19,6 +19,9 @@ public class RecordPageReqVO extends PageParam {
     @Schema(description = "任务ID，关联 mes_task.id", example = "25010")
     private Long taskId;
 
+    @Schema(description = "工单编号（模糊）")
+    private String workOrderNo;
+
     @Schema(description = "工单ID（冗余，加速查询）", example = "2955")
     private Long workOrderId;
 

@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.c2p.mes.module.mes.dal.mysql.report.ReportMapper">
+
+    <select id="selectProductionStat" resultType="cn.c2p.mes.module.mes.dal.dataobject.statistics.ProductionStatRow">
+        SELECT
+            p.code AS productCode,
+            p.name AS productName,
+            <choose>
+                <when test="req.timeGranularity == 'week'">YEARWEEK(r.create_time, 1)</when>
+                <when test="req.timeGranularity == 'month'">DATE_FORMAT(r.create_time, '%Y-%m')</when>
+                <otherwise>DATE_FORMAT(r.create_time, '%Y-%m-%d')</otherwise>
+            </choose> AS period,
+            <choose>
+                <when test="req.bizDimension == 'by_procedure_product'">
+                    r.procedure_id AS procedureId,
+                    r.procedure_name AS procedureName,
+                </when>
+                <otherwise>
+                    NULL AS procedureId,
+                    NULL AS procedureName,
+                </otherwise>
+            </choose>
+            SUM(IFNULL(r.good_qty, 0)) AS totalGoodQty
+        FROM mes_record r
+        INNER JOIN mes_work_order o ON r.work_order_id = o.id AND o.deleted = 0
+        INNER JOIN mes_product p ON o.product_id = p.id AND p.deleted = 0
+        WHERE r.deleted = 0
+        <if test="req.createTime != null and req.createTime.length == 2">
+            AND r.create_time &gt;= #{req.createTime[0]}
+            AND r.create_time &lt;= #{req.createTime[1]}
+        </if>
+        <if test="req.productId != null">
+            AND o.product_id = #{req.productId}
+        </if>
+        <if test="req.productName != null and req.productName != ''">
+            AND o.product_name LIKE CONCAT('%', #{req.productName}, '%')
+        </if>
+        <if test="req.userId != null">
+            AND r.user_id = #{req.userId}
+        </if>
+        <if test="req.procedureId != null">
+            AND r.procedure_id = #{req.procedureId}
+        </if>
+        GROUP BY p.id, p.code, p.name
+        <if test="req.bizDimension == 'by_procedure_product'">
+            , r.procedure_id, r.procedure_name
+        </if>
+        ,
+        <choose>
+            <when test="req.timeGranularity == 'week'">YEARWEEK(r.create_time, 1)</when>
+            <when test="req.timeGranularity == 'month'">DATE_FORMAT(r.create_time, '%Y-%m')</when>
+            <otherwise>DATE_FORMAT(r.create_time, '%Y-%m-%d')</otherwise>
+        </choose>
+        ORDER BY period DESC, totalGoodQty DESC
+    </select>
+
+    <select id="selectEmployeePerformance" resultType="cn.c2p.mes.module.mes.dal.dataobject.statistics.EmployeePerformanceRow">
+        SELECT
+            r.user_id AS userId,
+            MAX(r.user_name) AS userName,
+            r.procedure_name AS procedureName,
+            SUM(IFNULL(r.good_qty, 0)) AS totalGoodQty,
+            SUM(IFNULL(r.defect_qty, 0)) AS totalDefectQty,
+            COUNT(1) AS reportCount,
+            CASE
+                WHEN (SUM(IFNULL(r.good_qty, 0)) + SUM(IFNULL(r.defect_qty, 0))) &gt; 0
+                THEN SUM(IFNULL(r.good_qty, 0)) * 100.0 / (SUM(IFNULL(r.good_qty, 0)) + SUM(IFNULL(r.defect_qty, 0)))
+                ELSE 0
+            END AS passRatePercent,
+            SUM(IFNULL(r.work_minutes, 0)) / 60.0 AS totalWorkHours,
+            CASE
+                WHEN SUM(IFNULL(r.work_minutes, 0)) &gt; 0
+                THEN SUM(IFNULL(r.good_qty, 0)) / (SUM(IFNULL(r.work_minutes, 0)) / 60.0)
+                ELSE NULL
+            END AS actualQtyPerHour
+        FROM mes_record r
+        WHERE r.deleted = 0
+        <if test="req.createTime != null and req.createTime.length == 2">
+            AND r.create_time &gt;= #{req.createTime[0]}
+            AND r.create_time &lt;= #{req.createTime[1]}
+        </if>
+        <if test="req.userId != null">
+            AND r.user_id = #{req.userId}
+        </if>
+        <if test="req.procedureId != null">
+            AND r.procedure_id = #{req.procedureId}
+        </if>
+        GROUP BY r.user_id, r.procedure_id, r.procedure_name
+        ORDER BY totalGoodQty DESC
+    </select>
+
+    <select id="selectProductionRecord" resultType="cn.c2p.mes.module.mes.dal.dataobject.statistics.ProductionRecordRow">
+        SELECT
+            r.id,
+            r.create_time AS reportTime,
+            o.order_no AS orderNo,
+            o.product_name AS productName,
+            o.status AS orderStatus,
+            r.procedure_name AS procedureName,
+            r.user_name AS userName,
+            r.good_qty AS goodQty,
+            r.defect_qty AS defectQty,
+            r.wage_amount AS wageAmount,
+            r.start_time AS startTime,
+            r.end_time AS endTime,
+            r.work_minutes AS workMinutes,
+            r.status AS approveStatus
+        FROM mes_record r
+        INNER JOIN mes_work_order o ON r.work_order_id = o.id AND o.deleted = 0
+        WHERE r.deleted = 0
+        <if test="req.subType != null and req.subType == 'today'">
+            AND DATE(r.create_time) = CURDATE()
+        </if>
+        <if test="req.subType != null and req.subType == 'month'">
+            AND YEAR_MONTH(r.create_time) = YEAR_MONTH(NOW())
+        </if>
+        <if test="req.subType == null or req.subType == '' or req.subType == 'all'">
+            <if test="req.createTime != null and req.createTime.length == 2">
+                AND r.create_time &gt;= #{req.createTime[0]}
+                AND r.create_time &lt;= #{req.createTime[1]}
+            </if>
+        </if>
+        <if test="req.workOrderId != null">
+            AND r.work_order_id = #{req.workOrderId}
+        </if>
+        <if test="req.workOrderNo != null and req.workOrderNo != ''">
+            AND o.order_no LIKE CONCAT('%', #{req.workOrderNo}, '%')
+        </if>
+        <if test="req.workOrderStatus != null">
+            AND o.status = #{req.workOrderStatus}
+        </if>
+        <if test="req.userId != null">
+            AND r.user_id = #{req.userId}
+        </if>
+        <if test="req.procedureId != null">
+            AND r.procedure_id = #{req.procedureId}
+        </if>
+        ORDER BY r.create_time DESC
+    </select>
+
+    <select id="selectDefectDistribution" resultType="cn.c2p.mes.module.mes.dal.dataobject.statistics.DefectDistributionRow">
+        SELECT
+            <choose>
+                <when test="req.timeGranularity == 'week'">YEARWEEK(r.create_time, 1)</when>
+                <when test="req.timeGranularity == 'month'">DATE_FORMAT(r.create_time, '%Y-%m')</when>
+                <otherwise>DATE_FORMAT(r.create_time, '%Y-%m-%d')</otherwise>
+            </choose> AS period,
+            SUM(IFNULL(r.defect_qty, 0)) AS totalDefectQty
+        FROM mes_record r
+        WHERE r.deleted = 0
+          AND IFNULL(r.defect_qty, 0) &gt; 0
+        <if test="req.createTime != null and req.createTime.length == 2">
+            AND r.create_time &gt;= #{req.createTime[0]}
+            AND r.create_time &lt;= #{req.createTime[1]}
+        </if>
+        GROUP BY
+        <choose>
+            <when test="req.timeGranularity == 'week'">YEARWEEK(r.create_time, 1)</when>
+            <when test="req.timeGranularity == 'month'">DATE_FORMAT(r.create_time, '%Y-%m')</when>
+            <otherwise>DATE_FORMAT(r.create_time, '%Y-%m-%d')</otherwise>
+        </choose>
+        ORDER BY period DESC
+    </select>
+
+    <select id="selectWageReport" resultType="cn.c2p.mes.module.mes.dal.dataobject.statistics.WageReportRow">
+        SELECT
+            r.user_id AS userId,
+            MAX(r.user_name) AS userName,
+            SUM(IFNULL(r.good_qty, 0)) AS totalGoodQty,
+            SUM(IFNULL(r.work_minutes, 0)) / 60.0 AS totalWorkHours,
+            COUNT(1) AS reportCount,
+            SUM(IFNULL(r.wage_amount, 0)) AS totalWage
+        FROM mes_record r
+        WHERE r.deleted = 0
+        <if test="req.createTime != null and req.createTime.length == 2">
+            AND r.create_time &gt;= #{req.createTime[0]}
+            AND r.create_time &lt;= #{req.createTime[1]}
+        </if>
+        <if test="req.userId != null">
+            AND r.user_id = #{req.userId}
+        </if>
+        GROUP BY r.user_id
+        ORDER BY totalWage DESC
+    </select>
+
+</mapper>

@@ -45,6 +45,21 @@ public interface OutboundOrderService {
     OutboundOrderDO getOutboundOrder(Long id);
 
     /**
+     * 出库单详情（含明细）
+     */
+    OutboundOrderDetailRespVO getOutboundOrderDetail(Long id);
+
+    /**
+     * 审核通过（扣减库存并记流水）
+     */
+    void approveOutboundOrder(Long id, String approveRemark);
+
+    /**
+     * 驳回（不改库存）
+     */
+    void rejectOutboundOrder(Long id, String approveRemark);
+
+    /**
      * 获得出库单分页
      *
      * @param pageReqVO 分页查询

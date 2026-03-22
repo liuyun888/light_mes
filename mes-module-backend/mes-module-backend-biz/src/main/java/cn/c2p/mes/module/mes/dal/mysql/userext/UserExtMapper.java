@@ -17,6 +17,13 @@ import cn.c2p.mes.module.mes.controller.admin.userext.vo.*;
 @Mapper
 public interface UserExtMapper extends BaseMapperX<UserExtDO> {
 
+    default UserExtDO selectByUserId(Long userId) {
+        if (userId == null) {
+            return null;
+        }
+        return selectOne(UserExtDO::getUserId, userId);
+    }
+
     default PageResult<UserExtDO> selectPage(UserExtPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<UserExtDO>()
                 .eqIfPresent(UserExtDO::getUserId, reqVO.getUserId())

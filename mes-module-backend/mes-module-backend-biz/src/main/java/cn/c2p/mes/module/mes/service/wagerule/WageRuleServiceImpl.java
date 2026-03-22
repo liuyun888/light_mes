@@ -1,6 +1,8 @@
 package cn.c2p.mes.module.mes.service.wagerule;
 
+import cn.c2p.mes.module.mes.service.wageconfig.WageConfigService;
 import jakarta.annotation.Resource;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -29,6 +31,9 @@ public class WageRuleServiceImpl implements WageRuleService {
 
     @Resource
     private WageRuleMapper wageRuleMapper;
+    @Resource
+    @Lazy
+    private WageConfigService wageConfigService;
 
     @Override
     public Long createWageRule(WageRuleSaveReqVO createReqVO) {
@@ -130,7 +135,7 @@ public class WageRuleServiceImpl implements WageRuleService {
         wageRuleMapper.updateById(updateNew);
 
         if (dimensionChanged) {
-            // 实际清空工价由 WageConfigService.deleteAllWageConfig 实现，这里只保留判断逻辑
+            wageConfigService.deleteAllWageConfig();
         }
     }
 }

@@ -71,6 +71,30 @@ public class InboundOrderController {
         return success(BeanUtils.toBean(inboundOrder, InboundOrderRespVO.class));
     }
 
+    @GetMapping("/get-detail")
+    @Operation(summary = "获得入库单详情（含明细）")
+    @Parameter(name = "id", description = "编号", required = true)
+    @PreAuthorize("@ss.hasPermission('mes:inbound-order:query')")
+    public CommonResult<InboundOrderDetailRespVO> getInboundOrderDetail(@RequestParam("id") Long id) {
+        return success(inboundOrderService.getInboundOrderDetail(id));
+    }
+
+    @PostMapping("/approve")
+    @Operation(summary = "审核通过入库单（增加库存）")
+    @PreAuthorize("@ss.hasPermission('mes:inbound-order:update')")
+    public CommonResult<Boolean> approveInboundOrder(@Valid @RequestBody InboundOrderApproveReqVO reqVO) {
+        inboundOrderService.approveInboundOrder(reqVO.getId(), reqVO.getApproveRemark());
+        return success(true);
+    }
+
+    @PostMapping("/reject")
+    @Operation(summary = "驳回入库单")
+    @PreAuthorize("@ss.hasPermission('mes:inbound-order:update')")
+    public CommonResult<Boolean> rejectInboundOrder(@Valid @RequestBody InboundOrderRejectReqVO reqVO) {
+        inboundOrderService.rejectInboundOrder(reqVO.getId(), reqVO.getApproveRemark());
+        return success(true);
+    }
+
     @GetMapping("/page")
     @Operation(summary = "获得入库单分页")
     @PreAuthorize("@ss.hasPermission('mes:inbound-order:query')")

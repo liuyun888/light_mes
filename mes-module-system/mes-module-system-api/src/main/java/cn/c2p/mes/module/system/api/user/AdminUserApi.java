@@ -24,6 +24,14 @@ public interface AdminUserApi {
     AdminUserRespDTO getUser(Long id);
 
     /**
+     * 通过登录账号查询用户（报工导入等）
+     *
+     * @param username 账号
+     * @return 用户，不存在时返回 null
+     */
+    AdminUserRespDTO getUserByUsername(String username);
+
+    /**
      * 通过用户 ID 查询用户下属
      *
      * @param id 用户编号
@@ -85,5 +93,10 @@ public interface AdminUserApi {
      * @param ids 用户编号数组
      */
     void validateUserList(Collection<Long> ids);
+
+    /**
+     * 校验旧密码后更新密码（小程序等场景）
+     */
+    void updateUserPasswordWithOld(Long userId, String oldPassword, String newPassword);
 
 }
