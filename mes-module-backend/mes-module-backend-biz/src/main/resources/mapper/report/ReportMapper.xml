@@ -113,7 +113,7 @@
             AND DATE(r.create_time) = CURDATE()
         </if>
         <if test="req.subType != null and req.subType == 'month'">
-            AND YEAR_MONTH(r.create_time) = YEAR_MONTH(NOW())
+            AND EXTRACT(YEAR_MONTH FROM r.create_time) = EXTRACT(YEAR_MONTH FROM NOW())
         </if>
         <if test="req.subType == null or req.subType == '' or req.subType == 'all'">
             <if test="req.createTime != null and req.createTime.length == 2">

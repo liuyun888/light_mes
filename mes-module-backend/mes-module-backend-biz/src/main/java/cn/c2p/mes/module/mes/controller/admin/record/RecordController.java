@@ -10,9 +10,9 @@ import cn.c2p.mes.module.mes.service.record.RecordService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -30,7 +30,7 @@ import static cn.c2p.mes.framework.common.pojo.CommonResult.success;
 @Validated
 public class RecordController {
 
-    @Resource
+    @Autowired
     private RecordService recordService;
 
     @PostMapping("/create")

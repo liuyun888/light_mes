@@ -29,7 +29,8 @@ public final class WorkOrderProgressQueryHelper {
             case "today_done" -> w.eq(WorkOrderDO::getStatus, 2)
                     .apply("DATE(actual_end) = CURDATE()");
             case "month_done" -> w.eq(WorkOrderDO::getStatus, 2)
-                    .apply("YEAR_MONTH(actual_end) = YEAR_MONTH(NOW())");
+                    // MySQL 无 YEAR_MONTH() 函数，需用 EXTRACT(YEAR_MONTH FROM …)
+                    .apply("EXTRACT(YEAR_MONTH FROM actual_end) = EXTRACT(YEAR_MONTH FROM NOW())");
             default -> w.eq(WorkOrderDO::getStatus, 1);
         }
         w.orderByDesc(WorkOrderDO::getId);
